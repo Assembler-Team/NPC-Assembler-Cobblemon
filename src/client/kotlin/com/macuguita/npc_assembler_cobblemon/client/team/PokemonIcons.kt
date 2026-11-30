@@ -1,0 +1,87 @@
+package com.macuguita.npc_assembler_cobblemon.client.team
+
+import com.cobblemon.mod.common.api.pokemon.PokemonProperties
+import com.cobblemon.mod.common.api.pokemon.PokemonSpecies
+import com.cobblemon.mod.common.client.gui.ProfileTransformType
+import com.cobblemon.mod.common.client.gui.drawProfilePokemon
+import com.cobblemon.mod.common.client.render.models.blockbench.FloatingState
+import com.cobblemon.mod.common.util.asIdentifierDefaultingNamespace
+import com.cobblemon.mod.common.util.math.fromEulerXYZDegrees
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.resources.ResourceLocation
+import net.to0pa.npc_assembler.client.impl.Theme
+import org.joml.Quaternionf
+import org.joml.Vector3f
+import java.util.Locale
+
+object PokemonIcons {
+    private val ROTATION: Quaternionf get() = Quaternionf().fromEulerXYZDegrees(Vector3f(13f, 35f, 0f))
+
+    fun subtext(theme: Theme): Int = (theme.panelText and 0xFFFFFF) or 0x99000000.toInt()
+
+    fun drawSpecies(graphics: GuiGraphics, species: ResourceLocation, centerX: Int, topY: Int, scale: Float, partialTick: Float,
+                    state: FloatingState = FloatingState()) {
+        graphics.pose().pushPose()
+        graphics.pose().translate(centerX.toDouble(), topY.toDouble(), 50.0)
+        try {
+            drawProfilePokemon(
+                species = species,
+                matrixStack = graphics.pose(),
+                rotation = ROTATION,
+                state = state,
+                partialTicks = partialTick,
+                scale = scale,
+                profileTransformType = ProfileTransformType.SUMMARY
+            )
+        } catch (e: RuntimeException) {
+        }
+        graphics.pose().popPose()
+    }
+
+    fun drawPokemon(graphics: GuiGraphics, properties: PokemonProperties, centerX: Int, topY: Int, scale: Float, partialTick: Float,
+                    state: FloatingState = FloatingState()): Boolean {
+        if (properties.species?.asIdentifierDefaultingNamespace() == null) return false
+        graphics.pose().pushPose()
+        graphics.pose().translate(centerX.toDouble(), topY.toDouble(), 50.0)
+        try {
+            drawProfilePokemon(
+                renderablePokemon = properties.asRenderablePokemon(),
+                matrixStack = graphics.pose(),
+                rotation = ROTATION,
+                state = state,
+                partialTicks = partialTick,
+                scale = scale,
+                profileTransformType = ProfileTransformType.SUMMARY
+            )
+        } catch (e: RuntimeException) {
+        }
+        graphics.pose().popPose()
+        return true
+    }
+
+    fun clipped(graphics: GuiGraphics, x1: Int, y1: Int, x2: Int, y2: Int, draw: () -> Unit) {
+        val pose = graphics.pose().last().pose()
+        val topLeft = pose.transformPosition(Vector3f(x1.toFloat(), y1.toFloat(), 0f))
+        val bottomRight = pose.transformPosition(Vector3f(x2.toFloat(), y2.toFloat(), 0f))
+        graphics.flush()
+        graphics.enableScissor(Math.round(topLeft.x()), Math.round(topLeft.y()), Math.round(bottomRight.x()), Math.round(bottomRight.y()))
+        try {
+            draw()
+        } finally {
+            graphics.flush()
+            graphics.disableScissor()
+        }
+    }
+
+    fun prettyName(name: String): String =
+        name.split('_').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase(Locale.ROOT) } }
+
+    fun speciesName(properties: PokemonProperties): String {
+        val id = properties.species?.asIdentifierDefaultingNamespace() ?: return "?"
+        val species = PokemonSpecies.getByIdentifier(id) ?: return id.path
+        return prettyName(species.name)
+    }
+
+    fun displayName(properties: PokemonProperties): String =
+        properties.nickname?.string?.ifEmpty { null } ?: speciesName(properties)
+}
