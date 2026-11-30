@@ -20,6 +20,23 @@ abstract class TeamPickerScreen<T>(
     protected val layer: Float
         get() = if (parentScreen is TeamPickerScreen<*>) parentScreen.layer + 200f else 300f
 
+        protected var left = 0
+    protected var top = 0
+    protected var uiScale = 1f
+        private set
+
+    protected fun fitToScreen(panelW: Int, panelH: Int) {
+        uiScale = minOf(1f, (width - 16f) / panelW, (height - 16f) / panelH)
+    }
+
+    protected fun centeredLeft(panelW: Int): Int = ((width - panelW * uiScale) / 2).toInt()
+
+    protected fun centeredTop(panelH: Int): Int = maxOf(4, ((height - panelH * uiScale) / 2).toInt())
+
+    protected fun toPanelX(mouseX: Double): Double = left + (mouseX - left) / uiScale
+
+    protected fun toPanelY(mouseY: Double): Double = top + (mouseY - top) / uiScale
+
     final override fun init() {
         minecraft?.let { parentScreen.init(it, width, height) }
         build()
@@ -39,10 +56,15 @@ abstract class TeamPickerScreen<T>(
 
     override fun isPauseScreen(): Boolean = false
 
+    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean =
+        super.mouseDragged(toPanelX(mouseX), toPanelY(mouseY), button, dragX / uiScale, dragY / uiScale)
+
     override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
     }
 
     protected fun beginWindow(graphics: GuiGraphics, partialTick: Float, left: Int, top: Int, panelW: Int, panelH: Int) {
+        this.left = left
+        this.top = top
         parentScreen.render(graphics, -1000, -1000, partialTick)
         graphics.flush()
         val theme = Theme.get()
@@ -52,6 +74,9 @@ abstract class TeamPickerScreen<T>(
         graphics.flush()
         GuiUtil.setShadowFloorHere(graphics, 0.5f)
         graphics.pose().translate(0f, 0f, 1f)
+        graphics.pose().translate(left.toFloat(), top.toFloat(), 0f)
+        graphics.pose().scale(uiScale, uiScale, 1f)
+        graphics.pose().translate(-left.toFloat(), -top.toFloat(), 0f)
         GuiUtil.slicedShadowed(graphics, EditorSkin.PANEL, left, top, panelW, panelH)
         graphics.drawString(font, title.copy().withStyle(ChatFormatting.BOLD), left + PAD, top + PAD, theme.panelText, false)
     }

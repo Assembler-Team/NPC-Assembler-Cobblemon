@@ -32,8 +32,6 @@ abstract class SearchListScreen<E>(
     private var all: List<E> = emptyList()
     private var shown: List<E> = emptyList()
     private var search: EditBox? = null
-    private var left = 0
-    private var top = 0
     private var panelW = 0
     private var panelH = 0
     private var listX = 0
@@ -46,8 +44,9 @@ abstract class SearchListScreen<E>(
         val fixed = PAD + 12 + FIELD_H + 6 + 6 + BUTTON_H + PAD
         rows = Mth.clamp((height - 20 - fixed) / rowH, 4, maxRows)
         panelH = fixed + rows * rowH
-        left = (width - panelW) / 2
-        top = (height - panelH) / 2
+        fitToScreen(panelW, panelH)
+        left = centeredLeft(panelW)
+        top = centeredTop(panelH)
         val searchY = top + PAD + 12
         listX = left + PAD
         listY = searchY + FIELD_H + 6
@@ -84,12 +83,14 @@ abstract class SearchListScreen<E>(
 
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val theme = Theme.get()
+        val mx = toPanelX(mouseX.toDouble())
+        val my = toPanelY(mouseY.toDouble())
         beginWindow(graphics, partialTick, left, top, panelW, panelH)
         val count = Component.literal(shown.size.toString())
         graphics.drawString(font, count, left + panelW - PAD - font.width(count), top + PAD, theme.panelText, false)
 
         drawListBackground(graphics, listX, listY, listW, rows * rowH)
-        val hovered = rowAt(mouseX.toDouble(), mouseY.toDouble())
+        val hovered = rowAt(mx, my)
         for (row in 0 until rows) {
             val index = row + scroll
             if (index >= shown.size) break
@@ -101,11 +102,13 @@ abstract class SearchListScreen<E>(
             graphics.drawString(font, Component.translatable("npc_assembler_cobblemon.editor.picker.nothing"), listX + 4, listY + 4, theme.panelText, false)
         }
         drawScrollbar(graphics, listX + listW + 2, listY, rows * rowH, shown.size, rows)
-        super.render(graphics, mouseX, mouseY, partialTick)
+        super.render(graphics, mx.toInt(), my.toInt(), partialTick)
         endWindow(graphics)
     }
 
-    override fun mouseClicked(mx: Double, my: Double, button: Int): Boolean {
+    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        val mx = toPanelX(mouseX)
+        val my = toPanelY(mouseY)
         val index = rowAt(mx, my)
         if (index >= 0) {
             pick(value(shown[index]))

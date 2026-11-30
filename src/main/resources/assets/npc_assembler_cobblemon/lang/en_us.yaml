@@ -32,6 +32,7 @@ npc_assembler_cobblemon:
       nickname: "Nickname"
       level: "Level"
       gender: "Gender"
+      form: "Form"
       nature: "Nature"
       ability: "Ability"
       tera_type: "Tera type"

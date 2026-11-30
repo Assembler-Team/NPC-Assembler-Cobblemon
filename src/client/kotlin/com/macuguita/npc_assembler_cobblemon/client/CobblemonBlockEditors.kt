@@ -51,8 +51,16 @@ object CobblemonBlockEditors {
         })
     }
 
+    private var editor: EditorScreen? = null
+
+    private fun editorScreen(): EditorScreen {
+        val current = Minecraft.getInstance().screen
+        if (current is EditorScreen) editor = current
+        return editor ?: throw IllegalStateException("start_battle panel built outside the editor")
+    }
+
     private fun buildBattlePanel(panel: BlockPanel, block: StartBattleProgram) {
-        val editor = Minecraft.getInstance().screen as EditorScreen
+        val editor = editorScreen()
         val width = panel.contentWidth()
 
         fun reparse(): MutableList<PokemonProperties> = BattleHelper.teamEntries(block.team).toMutableList()

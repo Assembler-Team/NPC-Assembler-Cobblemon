@@ -62,12 +62,11 @@ class NicknamePickerScreen(parent: Screen, private val initialText: String, onPi
     TeamPickerScreen<String>(parent, onPick, onRebuild, Component.translatable("npc_assembler_cobblemon.editor.start_battle.pick_nickname")) {
 
     private var field: EditBox? = null
-    private var left = 0
-    private var top = 0
 
     override fun build() {
-        left = (width - PANEL_W) / 2
-        top = (height - PANEL_H) / 2
+        fitToScreen(PANEL_W, PANEL_H)
+        left = centeredLeft(PANEL_W)
+        top = centeredTop(PANEL_H)
         val box = EditorSkin.Field(font, left + PAD, top + PAD + 14, PANEL_W - PAD * 2, FIELD_H, title)
         box.setMaxLength(32)
         box.setValue(field?.value ?: initialText)
@@ -91,7 +90,7 @@ class NicknamePickerScreen(parent: Screen, private val initialText: String, onPi
 
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         beginWindow(graphics, partialTick, left, top, PANEL_W, PANEL_H)
-        super.render(graphics, mouseX, mouseY, partialTick)
+        super.render(graphics, toPanelX(mouseX.toDouble()).toInt(), toPanelY(mouseY.toDouble()).toInt(), partialTick)
         endWindow(graphics)
     }
 

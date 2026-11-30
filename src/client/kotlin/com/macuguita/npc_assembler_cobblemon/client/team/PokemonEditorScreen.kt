@@ -9,9 +9,11 @@ import com.cobblemon.mod.common.api.pokemon.stats.Stats
 import com.cobblemon.mod.common.api.types.tera.TeraTypes
 import com.cobblemon.mod.common.client.render.models.blockbench.FloatingState
 import com.cobblemon.mod.common.pokemon.EVs
+import com.cobblemon.mod.common.pokemon.FormData
 import com.cobblemon.mod.common.pokemon.Gender
 import com.cobblemon.mod.common.pokemon.IVs
 import com.cobblemon.mod.common.pokemon.PokemonStats
+import com.cobblemon.mod.common.pokemon.Species
 import com.cobblemon.mod.common.util.asIdentifierDefaultingNamespace
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractButton
@@ -43,16 +45,15 @@ class PokemonEditorScreen(
     private val captions = mutableListOf<Triple<() -> Component, Int, Int>>()
     private val floating = FloatingState()
 
-    private var left = 0
-    private var top = 0
     private var contentTop = 0
     private var previewX = 0
     private var previewBottom = 0
 
     override fun build() {
         captions.clear()
-        left = (width - PANEL_W) / 2
-        top = maxOf(4, (height - PANEL_H) / 2)
+        fitToScreen(PANEL_W, PANEL_H)
+        left = centeredLeft(PANEL_W)
+        top = centeredTop(PANEL_H)
         contentTop = top + PAD + 12 + 4
         buildPreviewColumn(left + PAD)
         buildIdentityColumn(left + PAD + PREVIEW_W + PAD)
@@ -80,10 +81,12 @@ class PokemonEditorScreen(
     }
 
     private fun openSpeciesPicker() {
-        minecraft?.setScreen(SpeciesPickerScreen(this, Consumer { id ->
+        minecraft?.setScreen(SpeciesPickerScreen(this, { id ->
             working.species = id
+            val species = PokemonSpecies.getByIdentifier(id.asIdentifierDefaultingNamespace())
+            if (species != null && working.form != null && species.forms.none { it.formOnlyShowdownId().equals(working.form, true) }) working.form = null
             if (working.ability != null && working.ability !in formAbilities()) working.ability = null
-        }, Runnable {}))
+        }, {}))
     }
 
     private fun buildIdentityColumn(x: Int) {
@@ -102,6 +105,15 @@ class PokemonEditorScreen(
         caption("npc_assembler_cobblemon.editor.start_battle.gender", x + half + 4, y)
         choice(x + half + 4, y + CAPTION_H, half, Gender.entries.toList(), working.gender ?: Gender.MALE,
             { Component.translatable("npc_assembler_cobblemon.editor.gender." + it.name.lowercase(Locale.ROOT)) }) { working.gender = it }
+        y += ROW
+
+        caption("npc_assembler_cobblemon.editor.start_battle.form", x, y)
+        choice(x, y + CAPTION_H, COL_W, listOf("") + formNames(), working.form ?: "", ::optionName) {
+            working.form = it.ifEmpty { null }
+            if (working.ability != null && working.ability !in formAbilities()) working.ability = null
+            clearWidgets()
+            build()
+        }
         y += ROW
 
         caption("npc_assembler_cobblemon.editor.start_battle.nature", x, y)
@@ -143,7 +155,7 @@ class PokemonEditorScreen(
         val evs = working.evs ?: EVs().also { working.evs = it }
         statCaption("npc_assembler_cobblemon.editor.start_battle.evs", evs, EV_TOTAL, x, y)
         statGrid(evs, x, y + CAPTION_H, 0..252, EV_TOTAL) { working.evs = evs }
-        y += CAPTION_H + STAT_ROW * 2 + GAP
+        y += CAPTION_H + STAT_ROW * 3 + GAP
 
         val ivs = working.ivs ?: IVs().also { working.ivs = it }
         statCaption("npc_assembler_cobblemon.editor.start_battle.ivs", ivs, IV_TOTAL, x, y)
@@ -151,40 +163,49 @@ class PokemonEditorScreen(
     }
 
     private fun openMovePicker(slot: Int) {
-        minecraft?.setScreen(MovePickerScreen(this, Consumer { moveId ->
+        minecraft?.setScreen(MovePickerScreen(this, { moveId ->
             val moves = (working.moves ?: emptyList()).toMutableList()
             while (moves.size <= slot) moves.add("")
             moves[slot] = moveId
             working.moves = moves
-        }, Runnable {}))
+        }, {}))
     }
 
     private fun statGrid(stats: PokemonStats, x: Int, y: Int, range: IntRange, totalLimit: Int, store: () -> Unit) {
-        val cellW = (COL_W - 4) / 3
+        val cellW = (COL_W - 2) / 2
         for (i in statKeys.indices) {
             val stat = statKeys[i]
-            val cx = x + (i % 3) * (cellW + 2)
-            val cy = y + (i / 3) * STAT_ROW
+            val cx = x + (i % 2) * (cellW + 2)
+            val cy = y + (i / 2) * STAT_ROW
             captions.add(Triple({ Component.literal(statLabels[i]) }, cx, cy + 4))
             val box = EditorSkin.Field(font, cx + STAT_LABEL_W, cy, cellW - STAT_LABEL_W, FIELD_H, Component.literal(statLabels[i]))
             box.setMaxLength(3)
-            box.setValue((stats[stat] ?: 0).toString())
+            box.value = (stats[stat] ?: 0).toString()
             box.setResponder { text ->
                 val others = statKeys.sumOf { if (it === stat) 0 else (stats[it] ?: 0) }
                 val value = (text.toIntOrNull() ?: 0).coerceIn(range.first, maxOf(range.first, minOf(range.last, totalLimit - others)))
                 stats[stat] = value
                 store()
-                if (text.isNotEmpty() && text.toIntOrNull() != value) box.setValue(value.toString())
+                if (text.isNotEmpty() && text.toIntOrNull() != value) box.value = value.toString()
             }
             addRenderableWidget(box)
         }
     }
 
-    private fun formAbilities(): List<String> {
+        private fun currentForm(): FormData? {
+        val id = working.species?.asIdentifierDefaultingNamespace() ?: return null
+        val species = PokemonSpecies.getByIdentifier(id) ?: return null
+        return working.form?.let { form -> species.forms.firstOrNull { it.formOnlyShowdownId().equals(form, true) } } ?: species.standardForm
+    }
+
+        private fun formNames(): List<String> {
         val id = working.species?.asIdentifierDefaultingNamespace() ?: return emptyList()
         val species = PokemonSpecies.getByIdentifier(id) ?: return emptyList()
-        return species.standardForm.abilities.map { it.template.name }.distinct().sorted()
+        return species.forms.map { it.formOnlyShowdownId() }.distinct().sorted()
     }
+
+    private fun formAbilities(): List<String> =
+        currentForm()?.abilities?.map { it.template.name }?.distinct()?.sorted() ?: emptyList()
 
     private fun optionName(value: String): Component =
         Component.literal(if (value.isEmpty()) "—" else PokemonIcons.prettyName(value))
@@ -211,26 +232,28 @@ class PokemonEditorScreen(
 
     private fun <T> choice(x: Int, y: Int, w: Int, values: List<T>, initial: T, name: (T) -> Component, onChange: (T) -> Unit) {
         addRenderableWidget(EditorSkin.Choice(x, y, w, FIELD_H, Component.empty(), values, initial,
-            Function { name(it) }, Consumer { onChange(it) }))
+            { name(it) }, { onChange(it) }))
     }
 
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val theme = Theme.get()
+        val mx = toPanelX(mouseX.toDouble())
+        val my = toPanelY(mouseY.toDouble())
         beginWindow(graphics, partialTick, left, top, PANEL_W, PANEL_H)
-        drawPreview(graphics, mouseX, mouseY, partialTick)
+        drawPreview(graphics, mx, my, partialTick)
         for ((text, x, y) in captions) {
             graphics.drawString(font, text(), x, y, theme.panelText, false)
         }
-        super.render(graphics, mouseX, mouseY, partialTick)
-        children().filterIsInstance<HeldItemSlot>().firstOrNull { it.isMouseOver(mouseX.toDouble(), mouseY.toDouble()) }?.renderTooltip(graphics, mouseX, mouseY)
+        super.render(graphics, mx.toInt(), my.toInt(), partialTick)
+        children().filterIsInstance<HeldItemSlot>().firstOrNull { it.isMouseOver(mx, my) }?.renderTooltip(graphics, mx.toInt(), my.toInt())
         endWindow(graphics)
     }
 
-    private fun drawPreview(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    private fun drawPreview(graphics: GuiGraphics, mouseX: Double, mouseY: Double, partialTick: Float) {
         val theme = Theme.get()
         val x2 = previewX + PREVIEW_W
         graphics.fill(previewX, contentTop, x2, previewBottom, PREVIEW_BACKGROUND)
-        if (onPreview(mouseX.toDouble(), mouseY.toDouble())) {
+        if (onPreview(mouseX, mouseY)) {
             graphics.fill(previewX, contentTop, x2, previewBottom, 0x20FFFFFF)
         }
         val name = PokemonIcons.displayName(working)
@@ -254,7 +277,9 @@ class PokemonEditorScreen(
     private fun onPreview(mx: Double, my: Double): Boolean =
         mx >= previewX && mx < previewX + PREVIEW_W && my >= contentTop && my < previewBottom
 
-    override fun mouseClicked(mx: Double, my: Double, button: Int): Boolean {
+    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        val mx = toPanelX(mouseX)
+        val my = toPanelY(mouseY)
         if (onPreview(mx, my)) {
             openSpeciesPicker()
             return true
@@ -322,6 +347,6 @@ class PokemonEditorScreen(
         const val PANEL_W = TeamPickerScreen.PAD * 4 + PREVIEW_W + COL_W * 2
         const val PANEL_H = TeamPickerScreen.PAD + 12 + 4 +
             (CAPTION_H + 18 + GAP) + (CAPTION_H + (TeamPickerScreen.BUTTON_H + 2) * 2 + GAP - 2) +
-            (CAPTION_H + STAT_ROW * 2 + GAP) * 2 + 2 + TeamPickerScreen.BUTTON_H + TeamPickerScreen.PAD
+            (CAPTION_H + STAT_ROW * 3 + GAP) * 2 + 2 + TeamPickerScreen.BUTTON_H + TeamPickerScreen.PAD
     }
 }

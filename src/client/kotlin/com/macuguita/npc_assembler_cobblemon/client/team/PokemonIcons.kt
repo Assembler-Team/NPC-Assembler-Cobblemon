@@ -2,6 +2,7 @@ package com.macuguita.npc_assembler_cobblemon.client.team
 
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies
+import com.cobblemon.mod.common.pokemon.RenderablePokemon
 import com.cobblemon.mod.common.client.gui.ProfileTransformType
 import com.cobblemon.mod.common.client.gui.drawProfilePokemon
 import com.cobblemon.mod.common.client.render.models.blockbench.FloatingState
@@ -23,6 +24,7 @@ object PokemonIcons {
                     state: FloatingState = FloatingState()) {
         graphics.pose().pushPose()
         graphics.pose().translate(centerX.toDouble(), topY.toDouble(), 50.0)
+        graphics.pose().scale(1f, 1f, 1f / scale)
         try {
             drawProfilePokemon(
                 species = species,
@@ -40,12 +42,17 @@ object PokemonIcons {
 
     fun drawPokemon(graphics: GuiGraphics, properties: PokemonProperties, centerX: Int, topY: Int, scale: Float, partialTick: Float,
                     state: FloatingState = FloatingState()): Boolean {
-        if (properties.species?.asIdentifierDefaultingNamespace() == null) return false
+        val id = properties.species?.asIdentifierDefaultingNamespace() ?: return false
+        val species = PokemonSpecies.getByIdentifier(id) ?: return false
+        properties.updateAspects()
+        val form = properties.form?.let { species.getFormByShowdownId(it) } ?: species.standardForm
+        val renderable = RenderablePokemon(species, properties.aspects + form.aspects)
         graphics.pose().pushPose()
         graphics.pose().translate(centerX.toDouble(), topY.toDouble(), 50.0)
+        graphics.pose().scale(1f, 1f, 1f / scale)
         try {
             drawProfilePokemon(
-                renderablePokemon = properties.asRenderablePokemon(),
+                renderablePokemon = renderable,
                 matrixStack = graphics.pose(),
                 rotation = ROTATION,
                 state = state,
