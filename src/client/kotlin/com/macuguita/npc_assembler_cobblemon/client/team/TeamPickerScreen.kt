@@ -20,7 +20,7 @@ abstract class TeamPickerScreen<T>(
     protected val layer: Float
         get() = if (parentScreen is TeamPickerScreen<*>) parentScreen.layer + 200f else 300f
 
-        protected var left = 0
+    protected var left = 0
     protected var top = 0
     protected var uiScale = 1f
         private set

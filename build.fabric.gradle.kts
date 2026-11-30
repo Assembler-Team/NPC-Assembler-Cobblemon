@@ -1,5 +1,5 @@
-import me.modmuss50.mpp.ReleaseType
 import dev.kikugie.stonecutter.controller.task.StonecutterTaskMutexService
+import me.modmuss50.mpp.ReleaseType
 
 plugins {
     // This plugin applies the correct loom variant based on the Minecraft version
@@ -99,7 +99,13 @@ dependencies {
 
     // Use `mod{dependency type}` even on 26.1+ - loom-back-compat converts them
     modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
-    fapi("fabric-lifecycle-events-v1", "fabric-resource-loader-v0", "fabric-content-registries-v0", "fabric-registry-sync-v0", "fabric-command-api-v2")
+    fapi(
+        "fabric-lifecycle-events-v1",
+        "fabric-resource-loader-v0",
+        "fabric-content-registries-v0",
+        "fabric-registry-sync-v0",
+        "fabric-command-api-v2"
+    )
     fapi("fabric-data-generation-api-v1")
     // Bundles the Kotlin runtime and standard library
     modImplementation("net.fabricmc:fabric-language-kotlin:${sc.properties["deps.fabric_kotlin"]}")
@@ -179,9 +185,9 @@ publishMods {
     val publishRelease: Boolean = sc.properties.getAs("publish.github")
 
     dryRun = sc.properties.getAs<Boolean>("publish.dry_run")
-        || (publishMr && modrinthToken == null)
-        || (publishCf && curseforgeToken == null)
-        || (publishRelease && releaseToken == null)
+            || (publishMr && modrinthToken == null)
+            || (publishCf && curseforgeToken == null)
+            || (publishRelease && releaseToken == null)
     type = ReleaseType.of(sc.properties["publish.status"])
     file = loomx.modJar.flatMap { it.archiveFile }
     additionalFiles.from(loomx.modSourcesJar.flatMap { it.archiveFile })

@@ -1,5 +1,5 @@
-import me.modmuss50.mpp.ReleaseType
 import dev.kikugie.stonecutter.controller.task.StonecutterTaskMutexService
+import me.modmuss50.mpp.ReleaseType
 
 plugins {
     id("net.neoforged.moddev")
@@ -146,9 +146,9 @@ publishMods {
     val publishRelease: Boolean = sc.properties.getAs("publish.github")
 
     dryRun = sc.properties.getAs<Boolean>("publish.dry_run")
-        || (publishMr && modrinthToken == null)
-        || (publishCf && curseforgeToken == null)
-        || (publishRelease && releaseToken == null)
+            || (publishMr && modrinthToken == null)
+            || (publishCf && curseforgeToken == null)
+            || (publishRelease && releaseToken == null)
     type = ReleaseType.of(sc.properties["publish.status"])
     file = tasks.jar.flatMap { it.archiveFile }
     additionalFiles.from(tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
