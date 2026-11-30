@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.macuguita.npc_assembler_cobblemon.client.mixin",
+  "compatibilityLevel": "${java}",
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.5.5"
+  }
+}

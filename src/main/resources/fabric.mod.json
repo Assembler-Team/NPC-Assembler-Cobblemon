@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "NPC Assembler addon to integrate with Cobblemon",
+  "authors": [
+    "macuguita"
+  ],
+  "license": "MIT",
+  "icon": "assets/${id}/icon.png",
+  "environment": "*",
+  "mixins": [
+    "npc_assembler_cobblemon.mixins.json",
+    {
+      "config": "npc_assembler_cobblemon.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "accessWidener": "npc_assembler_cobblemon.ct",
+  "depends": {
+    "fabricloader": ">=0.17",
+    "minecraft": "${minecraft}",
+    "fabric-language-kotlin": ">=1.14.2",
+    "npc_assembler": "*",
+    "cobblemon": "*"
+  }
+}

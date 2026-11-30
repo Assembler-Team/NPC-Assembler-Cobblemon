@@ -1,0 +1,40 @@
+# Converted to en_us.json when the mod is built
+# See https://stonecutter.kikugie.dev/wiki/v2/reference/fletching-table/languages
+npc_assembler_cobblemon:
+  greeting: "Hello from NPC Assembler: Cobblemon!"
+  npc_category:
+    cobblemon: "Cobblemon"
+  npc_block:
+    start_battle: "Start pokemon battle"
+    run_molang: "Run molang expression"
+  editor:
+    branch:
+      battle_won: "Player wins"
+      battle_lost: "Player loses"
+    start_battle:
+      team: "Pokemon team as text (space-separated key=value props; | or newline between pokemon — e.g. pikachu level=50 | charizard level=60)"
+      add_pokemon: "Add Pokemon"
+      edit: "Edit"
+      pick_species: "Choose a pokemon"
+      pick_move: "Choose a move"
+      pick_item: "Choose a held item"
+      pick_nickname: "Nickname"
+      edit_pokemon: "Edit pokemon"
+      nickname: "Nickname"
+      level: "Level"
+      gender: "Gender"
+      nature: "Nature"
+      ability: "Ability"
+      tera_type: "Tera type"
+      shiny: "Shiny"
+      alpha: "Alpha"
+      held_item: "Held item"
+      pick: "Pick"
+      moves: "Moves"
+      evs: "EVs (max 510 total, 252 each)"
+      ivs: "IVs (max 31 each)"
+    picker:
+      search: "Search..."
+      nothing: "Nothing found"
+    run_molang:
+      expression: "MoLang expression"

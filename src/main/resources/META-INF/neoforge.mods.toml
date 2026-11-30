@@ -1,0 +1,43 @@
+license = "MIT"
+
+# Kotlin mods are loaded by KotlinLangForge (https://modrinth.com/mod/kotlin-lang-forge)
+modLoader = "klf"
+loaderVersion = "[1,)"
+
+[[mods]]
+modId = "${id}"
+displayName = "${name}"
+version = "${version}"
+authors = "macuguita"
+description = "NPC Assembler addon to integrate with Cobblemon"
+
+#logoFile = "assets/${id}/icon.png"
+#displayURL = "..."
+#issueTrackerUrl = "..."
+
+[[mixins]]
+config = "npc_assembler_cobblemon.mixins.json"
+
+[[mixins]]
+config = "npc_assembler_cobblemon.client.mixins.json"
+
+[[dependencies.${id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "npc_assembler"
+type = "required"
+versionRange = "[,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "cobblemon"
+type = "required"
+versionRange = "[,)"
+ordering = "NONE"
+side = "BOTH"
