@@ -5,12 +5,15 @@ package com.macuguita.npc_assembler_cobblemon.client.team
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies
 import com.cobblemon.mod.common.pokemon.RenderablePokemon
+import com.cobblemon.mod.common.pokemon.Species
 import com.cobblemon.mod.common.client.gui.ProfileTransformType
 import com.cobblemon.mod.common.client.gui.drawProfilePokemon
 import com.cobblemon.mod.common.client.render.models.blockbench.FloatingState
 import com.cobblemon.mod.common.util.asIdentifierDefaultingNamespace
 import com.cobblemon.mod.common.util.math.fromEulerXYZDegrees
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.resources.language.I18n
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.to0pa.npc_assembler.client.impl.Theme
 import org.joml.Quaternionf
@@ -90,9 +93,17 @@ object PokemonIcons {
 
     fun speciesName(properties: PokemonProperties): String {
         val id = properties.species?.asIdentifierDefaultingNamespace() ?: return "?"
+        return speciesDisplayName(id)
+    }
+
+    fun speciesDisplayName(id: ResourceLocation): String {
+        val key = "cobblemon.species.${id.path}.name"
+        if (I18n.exists(key)) return Component.translatable(key).string
         val species = PokemonSpecies.getByIdentifier(id) ?: return id.path
         return prettyName(species.name)
     }
+
+    fun speciesDisplayName(species: Species): String = speciesDisplayName(species.resourceIdentifier)
 
     fun displayName(properties: PokemonProperties): String =
         properties.nickname?.string?.ifEmpty { null } ?: speciesName(properties)

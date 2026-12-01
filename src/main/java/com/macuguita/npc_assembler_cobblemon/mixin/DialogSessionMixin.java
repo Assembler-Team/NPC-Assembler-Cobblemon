@@ -42,7 +42,10 @@ public abstract class DialogSessionMixin implements CobblemonSessionAccess {
     @Inject(method = "handle(Lnet/to0pa/npc_assembler/api/Program;Lnet/to0pa/npc_assembler/api/BlockResult;)Z",
             at = @At("HEAD"), cancellable = true)
     private void npcAssCob$hideBattleAsk(Program block, BlockResult result, CallbackInfoReturnable<Boolean> cir) {
-        if (result != null && result.isAsk() && block instanceof StartBattleProgram) {
+        // only the battle-outcome ask (one empty answer) is hidden; the pre-battle confirmation
+        // ask has two answers and must show normally
+        if (result != null && result.isAsk() && block instanceof StartBattleProgram
+                && result.answers().size() == 1 && result.answers().get(0).isEmpty()) {
             this.asking = block;
             this.askingResult = result;
             this.sequence++;

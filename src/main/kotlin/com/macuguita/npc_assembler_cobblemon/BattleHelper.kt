@@ -56,7 +56,21 @@ object BattleHelper {
             .trim()
             .replace(Regex(" {2,}"), " ")
 
-    fun startBattle(context: BlockContext, teamText: String): PokemonBattle? {
+    val BATTLE_FORMATS: List<String> = listOf("singles", "doubles", "triples", "multi")
+
+    fun battleFormat(id: String): BattleFormat = when (id) {
+        "doubles" -> BattleFormat.GEN_9_DOUBLES
+        "triples" -> BattleFormat.GEN_9_TRIPLES
+        "multi" -> BattleFormat.GEN_9_MULTI
+        else -> BattleFormat.GEN_9_SINGLES
+    }
+
+    fun minPokemonFor(formatId: String): Int = battleFormat(formatId).battleType.slotsPerActor
+
+    fun playerBattlePokemon(context: BlockContext): Int =
+        Cobblemon.storage.getParty(context.player()).toBattleTeam().size
+
+    fun startBattle(context: BlockContext, teamText: String, formatId: String): PokemonBattle? {
         val player = context.player()
         val team = parseTeam(context.fill(teamText))
         if (team.isEmpty()) {
@@ -78,7 +92,7 @@ object BattleHelper {
         val playerActor = PlayerBattleActor(player.uuid, playerPokemon)
         val trainerActor = NpcAssemblerBattleActor(source, trainerPokemon, RandomBattleAI())
         val result = BattleRegistry.startBattle(
-            BattleFormat.GEN_9_SINGLES, BattleSide(playerActor), BattleSide(trainerActor), false
+            battleFormat(formatId), BattleSide(playerActor), BattleSide(trainerActor), false
         )
         if (result is SuccessfulBattleStart) {
             return result.battle

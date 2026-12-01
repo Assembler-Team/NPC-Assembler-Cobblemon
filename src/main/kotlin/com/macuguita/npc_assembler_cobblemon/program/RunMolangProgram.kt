@@ -48,9 +48,7 @@ class RunMolangProgram(id: String?, var expression: String) : Program(id) {
     }
 
     override fun write(output: ValueOutput) {
-        if (expression.isNotEmpty()) {
-            output.putString("expression", expression)
-        }
+        output.putString("expression", expression)
     }
 
     override fun copy(): RunMolangProgram = RunMolangProgram(id, expression)

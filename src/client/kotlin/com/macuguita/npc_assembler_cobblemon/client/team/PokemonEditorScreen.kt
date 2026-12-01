@@ -20,6 +20,7 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractButton
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.resources.language.I18n
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
@@ -28,7 +29,7 @@ import net.to0pa.npc_assembler.client.impl.Theme
 import net.to0pa.npc_assembler.client.impl.editor.EditorScreen
 import net.to0pa.npc_assembler.client.impl.editor.EditorSkin
 import net.to0pa.npc_assembler.client.impl.editor.ItemPickerScreen
-import java.util.Locale
+import java.util.*
 import java.util.function.Consumer
 
 class PokemonEditorScreen(
@@ -39,7 +40,10 @@ class PokemonEditorScreen(
 ) : TeamPickerScreen<PokemonProperties>(backScreen, onPick, onRebuild,
     Component.translatable("npc_assembler_cobblemon.editor.start_battle.edit_pokemon")) {
 
-    private val statLabels = listOf("HP", "Atk", "Def", "SpA", "SpD", "Spe")
+    private val statLabels = listOf(
+        "cobblemon.ui.stats.hp", "cobblemon.ui.stats.atk", "cobblemon.ui.stats.def",
+        "cobblemon.ui.stats.sp_atk", "cobblemon.ui.stats.sp_def", "cobblemon.ui.stats.speed"
+    )
     private val statKeys: List<Stat> = listOf(Stats.HP, Stats.ATTACK, Stats.DEFENCE, Stats.SPECIAL_ATTACK, Stats.SPECIAL_DEFENCE, Stats.SPEED)
 
     private val captions = mutableListOf<Triple<() -> Component, Int, Int>>()
@@ -104,13 +108,13 @@ class PokemonEditorScreen(
         field(x, y + CAPTION_H, half, 3, working.level?.toString() ?: "50") {
             working.level = it.toIntOrNull()?.coerceIn(1, 100)
         }
-        caption("npc_assembler_cobblemon.editor.start_battle.gender", x + half + 4, y)
+        caption("cobblemon.ui.info.gender", x + half + 4, y)
         choice(x + half + 4, y + CAPTION_H, half, Gender.entries.toList(), working.gender ?: Gender.MALE,
-            { Component.translatable("npc_assembler_cobblemon.editor.gender." + it.name.lowercase(Locale.ROOT)) }) { working.gender = it }
+            { Component.translatable("cobblemon.gender." + it.name.lowercase(Locale.ROOT)) }) { working.gender = it }
         y += ROW
 
-        caption("npc_assembler_cobblemon.editor.start_battle.form", x, y)
-        choice(x, y + CAPTION_H, COL_W, listOf("") + formNames(), working.form ?: "", ::optionName) {
+        caption("cobblemon.ui.pokedex.info.form", x, y)
+        choice(x, y + CAPTION_H, COL_W, listOf("") + formNames(), working.form ?: "", { formOption(it) }) {
             working.form = it.ifEmpty { null }
             if (working.ability != null && working.ability !in formAbilities()) working.ability = null
             clearWidgets()
@@ -118,20 +122,38 @@ class PokemonEditorScreen(
         }
         y += ROW
 
-        caption("npc_assembler_cobblemon.editor.start_battle.nature", x, y)
-        choice(x, y + CAPTION_H, COL_W, listOf("") + Natures.all().map { it.name.path }.sorted(), working.nature ?: "", ::optionName) {
+        caption("cobblemon.ui.info.nature", x, y)
+        choice(
+            x,
+            y + CAPTION_H,
+            COL_W,
+            listOf("") + Natures.all().map { it.name.path }.sorted(),
+            working.nature ?: "",
+            { cobblemonOption("cobblemon.nature", it) }) {
             working.nature = it.ifEmpty { null }
         }
         y += ROW
 
-        caption("npc_assembler_cobblemon.editor.start_battle.ability", x, y)
-        choice(x, y + CAPTION_H, COL_W, listOf("") + formAbilities(), working.ability ?: "", ::optionName) {
+        caption("cobblemon.ui.info.ability", x, y)
+        choice(
+            x,
+            y + CAPTION_H,
+            COL_W,
+            listOf("") + formAbilities(),
+            working.ability ?: "",
+            { cobblemonOption("cobblemon.ability", it) }) {
             working.ability = it.ifEmpty { null }
         }
         y += ROW
 
         caption("npc_assembler_cobblemon.editor.start_battle.tera_type", x, y)
-        choice(x, y + CAPTION_H, COL_W, listOf("") + TeraTypes.map { it.id.path }.sorted(), working.teraType ?: "", ::optionName) {
+        choice(
+            x,
+            y + CAPTION_H,
+            COL_W,
+            listOf("") + TeraTypes.map { it.id.path }.sorted(),
+            working.teraType ?: "",
+            { cobblemonOption("cobblemon.type", it) }) {
             working.teraType = it.ifEmpty { null }
         }
     }
@@ -143,7 +165,7 @@ class PokemonEditorScreen(
         field(x + 22, y + CAPTION_H + 1, COL_W - 22, 100, working.heldItem ?: "") { working.heldItem = it.ifEmpty { null } }
         y += CAPTION_H + 18 + GAP
 
-        caption("npc_assembler_cobblemon.editor.start_battle.moves", x, y)
+        caption("cobblemon.ui.moves", x, y)
         val moveW = (COL_W - 2) / 2
         for (i in 0..3) {
             val bx = x + (i % 2) * (moveW + 2)
@@ -155,12 +177,12 @@ class PokemonEditorScreen(
         y += CAPTION_H + (BUTTON_H + 2) * 2 + GAP - 2
 
         val evs = working.evs ?: EVs().also { working.evs = it }
-        statCaption("npc_assembler_cobblemon.editor.start_battle.evs", evs, EV_TOTAL, x, y)
+        statCaption("cobblemon.ui.stats.evs", evs, EV_TOTAL, x, y)
         statGrid(evs, x, y + CAPTION_H, 0..252, EV_TOTAL) { working.evs = evs }
         y += CAPTION_H + STAT_ROW * 3 + GAP
 
         val ivs = working.ivs ?: IVs().also { working.ivs = it }
-        statCaption("npc_assembler_cobblemon.editor.start_battle.ivs", ivs, IV_TOTAL, x, y)
+        statCaption("cobblemon.ui.stats.ivs", ivs, x, y)
         statGrid(ivs, x, y + CAPTION_H, 0..31, IV_TOTAL) { working.ivs = ivs }
     }
 
@@ -175,12 +197,20 @@ class PokemonEditorScreen(
 
     private fun statGrid(stats: PokemonStats, x: Int, y: Int, range: IntRange, totalLimit: Int, store: () -> Unit) {
         val cellW = (COL_W - 2) / 2
+        val labelW = statLabels.maxOf { font.width(Component.translatable(it)) } + 2
         for (i in statKeys.indices) {
             val stat = statKeys[i]
             val cx = x + (i % 2) * (cellW + 2)
             val cy = y + (i / 2) * STAT_ROW
-            captions.add(Triple({ Component.literal(statLabels[i]) }, cx, cy + 4))
-            val box = EditorSkin.Field(font, cx + STAT_LABEL_W, cy, cellW - STAT_LABEL_W, FIELD_H, Component.literal(statLabels[i]))
+            captions.add(Triple({ Component.translatable(statLabels[i]) }, cx, cy + 4))
+            val box = EditorSkin.Field(
+                font,
+                cx + labelW,
+                cy,
+                cellW - labelW,
+                FIELD_H,
+                Component.translatable(statLabels[i])
+            )
             box.setMaxLength(3)
             box.value = (stats[stat] ?: 0).toString()
             box.setResponder { text ->
@@ -209,18 +239,33 @@ class PokemonEditorScreen(
     private fun formAbilities(): List<String> =
         currentForm()?.abilities?.map { it.template.name }?.distinct()?.sorted() ?: emptyList()
 
-    private fun optionName(value: String): Component =
-        Component.literal(if (value.isEmpty()) "—" else PokemonIcons.prettyName(value))
+    private fun cobblemonOption(prefix: String, value: String): Component =
+        if (value.isEmpty()) Component.literal("—")
+        else if (I18n.exists("$prefix.$value")) Component.translatable("$prefix.$value")
+        else Component.literal(PokemonIcons.prettyName(value))
+
+    private fun formOption(formId: String): Component {
+        if (formId.isEmpty()) return Component.literal("—")
+        val speciesPath = working.species?.asIdentifierDefaultingNamespace()?.path
+            ?: return Component.literal(PokemonIcons.prettyName(formId))
+        val key = "cobblemon.ui.pokedex.info.form.$speciesPath-$formId"
+        return if (I18n.exists(key)) Component.translatable(key) else Component.literal(PokemonIcons.prettyName(formId))
+    }
 
     private fun caption(key: String, x: Int, y: Int) {
         val text = Component.translatable(key)
         captions.add(Triple({ text }, x, y))
     }
 
-    private fun statCaption(key: String, stats: PokemonStats, total: Int, x: Int, y: Int) {
+    private fun statCaption(key: String, stats: PokemonStats, x: Int, y: Int) =
+        statCaption(key, stats, null, x, y)
+
+    private fun statCaption(key: String, stats: PokemonStats, total: Int?, x: Int, y: Int) {
         captions.add(Triple({
             val sum = statKeys.sumOf { stats[it] ?: 0 }
-            Component.translatable(key).append(Component.literal("  $sum/$total"))
+            val comp = Component.translatable(key)
+            total?.let { comp.append(Component.literal("  $sum/$total")) }
+            comp
         }, x, y))
     }
 
@@ -260,7 +305,7 @@ class PokemonEditorScreen(
         }
         val name = PokemonIcons.displayName(working)
         graphics.drawString(font, font.plainSubstrByWidth(name, PREVIEW_W - 8), previewX + 4, contentTop + 4, 0xFFFFFFFF.toInt(), true)
-        val level = Component.translatable("npc_assembler_cobblemon.editor.start_battle.level_short", working.level ?: 50)
+        val level = Component.translatable("cobblemon.label.lv", working.level ?: 50)
         graphics.drawString(font, level, previewX + 4, contentTop + 14, 0xFFDDDDDD.toInt(), true)
         if (minecraft?.screen !== this) return
         graphics.enableScissor(previewX, contentTop, x2, previewBottom)
@@ -343,7 +388,6 @@ class PokemonEditorScreen(
         const val GAP = 4
         const val ROW = CAPTION_H + FIELD_H + GAP
         const val STAT_ROW = 18
-        const val STAT_LABEL_W = 22
         const val EV_TOTAL = 510
         const val IV_TOTAL = 186
         const val PANEL_W = PAD * 4 + PREVIEW_W + COL_W * 2

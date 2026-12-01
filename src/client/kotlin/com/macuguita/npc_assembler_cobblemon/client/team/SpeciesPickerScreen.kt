@@ -30,7 +30,7 @@ class SpeciesPickerScreen(
         PokemonIcons.clipped(graphics, x, y, x + 38, y + ROW_H) {
             PokemonIcons.drawSpecies(graphics, entry.resourceIdentifier, x + 19, y - 4, 26f, partialTick)
         }
-        graphics.drawString(font, PokemonIcons.prettyName(entry.name), x + 42, y + 14, theme.panelText, false)
+        graphics.drawString(font, PokemonIcons.speciesDisplayName(entry), x + 42, y + 14, theme.panelText, false)
         val number = Component.literal("#" + entry.nationalPokedexNumber.toString().padStart(4, '0'))
         graphics.drawString(font, number, x + rowWidth - 4 - font.width(number), y + 14, PokemonIcons.subtext(theme), false)
     }

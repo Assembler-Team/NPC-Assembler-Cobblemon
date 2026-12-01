@@ -17,6 +17,7 @@ object BattleTracker {
 
     class BattleState {
         var started: Boolean = false
+        var confirmed: Boolean = false
         var battle: PokemonBattle? = null
     }
 

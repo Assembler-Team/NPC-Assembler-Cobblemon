@@ -15,7 +15,7 @@ class TeamRowWidget(
     x: Int, y: Int, width: Int, height: Int,
     private val entry: PokemonProperties,
     private val onPickSpecies: Runnable,
-    private val onEditNickname: Runnable
+    private val onEdit: Runnable
 ) : AbstractWidget(x, y, width, height, Component.literal(PokemonIcons.displayName(entry))) {
 
     override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
@@ -38,7 +38,7 @@ class TeamRowWidget(
         val textX = x + ICON_W + 4
         val textW = width - ICON_W - 6
         graphics.drawString(font, font.plainSubstrByWidth(message.string, textW), textX, y + 4, theme.panelText, false)
-        val level = Component.translatable("npc_assembler_cobblemon.editor.start_battle.level_short", entry.level ?: 50).string
+        val level = Component.translatable("cobblemon.label.lv", entry.level ?: 50).string
         val details = if (entry.nickname?.string.isNullOrEmpty()) level else "$level  ${PokemonIcons.speciesName(entry)}"
         graphics.drawString(font, font.plainSubstrByWidth(details, textW), textX, y + 14, PokemonIcons.subtext(theme), false)
     }
@@ -46,7 +46,7 @@ class TeamRowWidget(
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (!active || !visible || !isMouseOver(mouseX, mouseY)) return false
         playDownSound(Minecraft.getInstance().soundManager)
-        if (mouseX < x + ICON_W) onPickSpecies.run() else onEditNickname.run()
+        if (mouseX < x + ICON_W) onPickSpecies.run() else onEdit.run()
         return true
     }
 

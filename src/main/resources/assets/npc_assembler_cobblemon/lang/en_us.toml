@@ -11,48 +11,50 @@ run_molang = "Run Molang"
 [npc_assembler_cobblemon.editor.branch]
 battle_won = "Player wins"
 battle_lost = "Player loses"
+not_enough = "Not enough pokemon"
 
 [npc_assembler_cobblemon.editor.start_battle]
+format_label = "Battle format"
+skip_confirmation = "Start battle immediately"
 team_title = "Team"
 no_pokemon = "No pokemon yet: the battle cannot start."
 summary = "%s pokemon"
 advanced = "Advanced"
-team = "Team as text"
+edit_team_text = "Edit team as text"
 team_help = "Pokemon properties separated by | or a new line, e.g. pikachu level=50 | charizard level=60"
-add_pokemon = "Add Pokemon"
-edit = "Edit pokemon"
+add_pokemon = "+ Add Pokemon"
 remove = "Remove pokemon"
 change_species = "Change"
 no_species = "No species chosen"
-level_short = "Lv. %s"
 pick_species = "Choose a pokemon"
 pick_move = "Choose a move"
 pick_item = "Choose a held item"
-pick_nickname = "Nickname"
 edit_pokemon = "Edit pokemon"
 nickname = "Nickname"
 level = "Level"
-gender = "Gender"
-form = "Form"
-nature = "Nature"
-ability = "Ability"
 tera_type = "Tera type"
 shiny = "Shiny"
 alpha = "Alpha"
 held_item = "Held item"
 pick = "Pick"
-moves = "Moves"
-evs = "EVs (252 each)"
-ivs = "IVs (31 each)"
+
+[npc_assembler_cobblemon.editor.start_battle.formats]
+singles = "Singles"
+doubles = "Doubles"
+triples = "Triples"
+multi = "Multi"
+
+[npc_assembler_cobblemon.dialog.battle]
+confirm = "Start a pokemon battle?"
+confirm_yes = "Yes"
+confirm_no = "No"
+
+[npc_assembler_cobblemon.battle]
+not_enough_pokemon = "You need at least %s pokemon on your team for this battle!"
 
 [npc_assembler_cobblemon.editor.picker]
 search = "Search..."
 nothing = "Nothing found"
-
-[npc_assembler_cobblemon.editor.gender]
-male = "Male"
-female = "Female"
-genderless = "Genderless"
 
 [npc_assembler_cobblemon.editor.run_molang]
 expression = "MoLang expression"

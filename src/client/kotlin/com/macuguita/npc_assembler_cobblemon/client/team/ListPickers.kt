@@ -5,7 +5,6 @@ package com.macuguita.npc_assembler_cobblemon.client.team
 import com.cobblemon.mod.common.api.moves.MoveTemplate
 import com.cobblemon.mod.common.api.moves.Moves
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
@@ -57,47 +56,5 @@ class TeamItemPickerScreen(parent: Screen, onPick: Consumer<String>, onRebuild: 
         val idW = minOf(font.width(id), rowWidth / 2)
         graphics.drawString(font, font.plainSubstrByWidth(entry.second.description.string, rowWidth - idW - 34), x + 24, y + 6, theme.panelText, false)
         graphics.drawString(font, font.plainSubstrByWidth(entry.first, idW), x + rowWidth - 4 - idW, y + 6, PokemonIcons.subtext(theme), false)
-    }
-}
-
-class NicknamePickerScreen(parent: Screen, private val initialText: String, onPick: Consumer<String>, onRebuild: Runnable) :
-    TeamPickerScreen<String>(parent, onPick, onRebuild, Component.translatable("npc_assembler_cobblemon.editor.start_battle.pick_nickname")) {
-
-    private var field: EditBox? = null
-
-    override fun build() {
-        fitToScreen(PANEL_W, PANEL_H)
-        left = centeredLeft(PANEL_W)
-        top = centeredTop(PANEL_H)
-        val box = EditorSkin.Field(font, left + PAD, top + PAD + 14, PANEL_W - PAD * 2, FIELD_H, title)
-        box.setMaxLength(32)
-        box.value = field?.value ?: initialText
-        field = box
-        addRenderableWidget(box)
-        setInitialFocus(box)
-        val buttonY = top + PANEL_H - PAD - BUTTON_H
-        addRenderableWidget(EditorSkin.SkinnedButton("button", left + PANEL_W - PAD - 56, buttonY, 56, BUTTON_H,
-            Component.translatable("gui.done")) { pick(box.value) })
-        addRenderableWidget(EditorSkin.SkinnedButton("button", left + PANEL_W - PAD - 56 - 4 - 56, buttonY, 56, BUTTON_H,
-            Component.translatable("gui.cancel")) { onClose() })
-    }
-
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (keyCode == 257 || keyCode == 335) {
-            field?.let { pick(it.value) }
-            return true
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers)
-    }
-
-    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
-        beginWindow(graphics, partialTick, left, top, PANEL_W, PANEL_H)
-        super.render(graphics, toPanelX(mouseX.toDouble()).toInt(), toPanelY(mouseY.toDouble()).toInt(), partialTick)
-        endWindow(graphics)
-    }
-
-    private companion object {
-        const val PANEL_W = 220
-        const val PANEL_H = PAD + 14 + FIELD_H + 8 + BUTTON_H + PAD
     }
 }

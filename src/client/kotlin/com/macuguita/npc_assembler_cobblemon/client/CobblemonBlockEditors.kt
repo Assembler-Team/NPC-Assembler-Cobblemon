@@ -5,7 +5,6 @@ package com.macuguita.npc_assembler_cobblemon.client
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties
 import com.macuguita.npc_assembler_cobblemon.BattleHelper
 import com.macuguita.npc_assembler_cobblemon.CobblemonBlocks
-import com.macuguita.npc_assembler_cobblemon.client.team.NicknamePickerScreen
 import com.macuguita.npc_assembler_cobblemon.client.team.PokemonEditorScreen
 import com.macuguita.npc_assembler_cobblemon.client.team.SpeciesPickerScreen
 import com.macuguita.npc_assembler_cobblemon.client.team.TeamRowWidget
@@ -20,6 +19,7 @@ import net.to0pa.npc_assembler.client.api.BlockPanel
 import net.to0pa.npc_assembler.client.impl.Theme
 import net.to0pa.npc_assembler.client.impl.editor.EditorScreen
 import net.to0pa.npc_assembler.client.impl.editor.EditorSkin
+import net.to0pa.npc_assembler.client.impl.editor.TextEditorScreen
 
 object CobblemonBlockEditors {
     private const val ROW_H = 26
@@ -71,6 +71,28 @@ object CobblemonBlockEditors {
             panel.changed()
         }
 
+        panel.choice(
+            "npc_assembler_cobblemon.editor.start_battle.format_label",
+            BattleHelper.BATTLE_FORMATS,
+            block.format,
+            { Component.translatable("npc_assembler_cobblemon.editor.start_battle.formats." + it) },
+            { value ->
+                panel.beforeChange()
+                block.format = value
+                panel.changed()
+            }
+        )
+        panel.space(GAP)
+        panel.toggle(
+            "npc_assembler_cobblemon.editor.start_battle.skip_confirmation",
+            block.skipConfirmation
+        ) { value ->
+            panel.beforeChange()
+            block.skipConfirmation = value
+            panel.changed()
+        }
+        panel.space(GAP)
+
         val team = BattleHelper.teamEntries(block.team)
         panel.category("npc_assembler_cobblemon.editor.start_battle.team_title")
         if (team.isEmpty()) {
@@ -85,29 +107,20 @@ object CobblemonBlockEditors {
                 }
             }
             val buttonY = rowY + (ROW_H - ICON) / 2
-            panel.widget(EditorSkin.IconButton("pen", panel.left() + width - ICON * 2 - 4, buttonY, ICON,
-                Component.translatable("npc_assembler_cobblemon.editor.start_battle.edit")) {
-                Minecraft.getInstance().setScreen(PokemonEditorScreen(editor, PokemonProperties.parse(entry.asString()), { newProps ->
-                    panel.beforeChange()
-                    val entries = reparse(); entries[index] = newProps; save(entries); panel.rebuild()
-                }, { }))
-            }, 0)
             panel.widget(EditorSkin.IconButton("close", panel.left() + width - ICON, buttonY, ICON,
                 Component.translatable("npc_assembler_cobblemon.editor.start_battle.remove")) {
                 panel.beforeChange()
                 val entries = reparse(); entries.removeAt(index); save(entries); panel.rebuild()
             }, 0)
-            panel.widget(TeamRowWidget(panel.left(), rowY, width - ICON * 2 - 8, ROW_H, entry, {
+            panel.widget(TeamRowWidget(panel.left(), rowY, width - ICON - 4, ROW_H, entry, {
                 Minecraft.getInstance().setScreen(SpeciesPickerScreen(editor, { id ->
                     panel.beforeChange()
                     val entries = reparse(); entries[index].species = id; save(entries); panel.rebuild()
                 }, { }))
             }, {
-                Minecraft.getInstance().setScreen(NicknamePickerScreen(editor, entry.nickname?.string ?: "", { nick ->
+                Minecraft.getInstance().setScreen(PokemonEditorScreen(editor, PokemonProperties.parse(entry.asString()), { newProps ->
                     panel.beforeChange()
-                    val entries = reparse()
-                    entries[index].nickname = if (nick.isEmpty()) null else Component.literal(nick)
-                    save(entries); panel.rebuild()
+                    val entries = reparse(); entries[index] = newProps; save(entries); panel.rebuild()
                 }, { }))
             }), ROW_H + GAP)
         }
@@ -124,11 +137,14 @@ object CobblemonBlockEditors {
         panel.widget(add, FIELD_H + 2 + GAP)
 
         panel.category("npc_assembler_cobblemon.editor.start_battle.advanced")
-        panel.displayTextField("npc_assembler_cobblemon.editor.start_battle.team", block.team, 4096) { value ->
-            block.team = value
-            panel.changed()
+        panel.button(Component.translatable("npc_assembler_cobblemon.editor.start_battle.edit_team_text")) {
+            Minecraft.getInstance().setScreen(TextEditorScreen(editor, block.team, 4096) { value ->
+                panel.beforeChange()
+                block.team = value
+                panel.changed()
+                panel.rebuild()
+            })
         }
-        panel.label(Component.translatable("npc_assembler_cobblemon.editor.start_battle.team_help"))
     }
 
     private fun buildMolangPanel(panel: BlockPanel, block: RunMolangProgram) {
