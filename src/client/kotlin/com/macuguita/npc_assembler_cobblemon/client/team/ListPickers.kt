@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 package com.macuguita.npc_assembler_cobblemon.client.team
 
 import com.cobblemon.mod.common.api.moves.MoveTemplate
@@ -69,7 +71,7 @@ class NicknamePickerScreen(parent: Screen, private val initialText: String, onPi
         top = centeredTop(PANEL_H)
         val box = EditorSkin.Field(font, left + PAD, top + PAD + 14, PANEL_W - PAD * 2, FIELD_H, title)
         box.setMaxLength(32)
-        box.setValue(field?.value ?: initialText)
+        box.value = field?.value ?: initialText
         field = box
         addRenderableWidget(box)
         setInitialFocus(box)
@@ -96,6 +98,6 @@ class NicknamePickerScreen(parent: Screen, private val initialText: String, onPi
 
     private companion object {
         const val PANEL_W = 220
-        const val PANEL_H = TeamPickerScreen.PAD + 14 + TeamPickerScreen.FIELD_H + 8 + TeamPickerScreen.BUTTON_H + TeamPickerScreen.PAD
+        const val PANEL_H = PAD + 14 + FIELD_H + 8 + BUTTON_H + PAD
     }
 }

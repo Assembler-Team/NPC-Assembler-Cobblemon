@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 package com.macuguita.npc_assembler_cobblemon
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle

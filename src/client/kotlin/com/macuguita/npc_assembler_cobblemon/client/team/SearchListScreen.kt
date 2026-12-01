@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 package com.macuguita.npc_assembler_cobblemon.client.team
 
 import net.minecraft.ChatFormatting
@@ -55,7 +57,7 @@ abstract class SearchListScreen<E>(
         val hint = Component.translatable("npc_assembler_cobblemon.editor.picker.search")
         val field = EditorSkin.Field(font, left + PAD, searchY, panelW - PAD * 2, FIELD_H, hint)
         field.setMaxLength(80)
-        field.setValue(query)
+        field.value = query
         field.setHint(hint.copy().withStyle(ChatFormatting.GRAY))
         field.setResponder { refresh() }
         search = field

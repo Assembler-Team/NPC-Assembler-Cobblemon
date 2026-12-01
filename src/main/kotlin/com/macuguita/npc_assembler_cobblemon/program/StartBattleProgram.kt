@@ -1,6 +1,7 @@
+@file:Suppress("UnstableApiUsage")
+
 package com.macuguita.npc_assembler_cobblemon.program
 
-import com.cobblemon.mod.common.api.battles.model.PokemonBattle
 import com.macuguita.npc_assembler_cobblemon.BattleHelper
 import com.macuguita.npc_assembler_cobblemon.BattleTracker
 import com.macuguita.npc_assembler_cobblemon.CobblemonBlocks
@@ -14,14 +15,12 @@ import net.to0pa.npc_assembler.api.Program
 import net.to0pa.npc_assembler.impl.backport.valueio.ValueInput
 import net.to0pa.npc_assembler.impl.backport.valueio.ValueOutput
 
-class StartBattleProgram(id: String?, team: String) : Program(id) {
+class StartBattleProgram(id: String?, var team: String) : Program(id) {
     enum class Output : BlockOutput {
         WIN, LOSE;
 
         override fun index(): Int = ordinal
     }
-
-    var team: String = team
 
     val branches: List<MutableList<Program>> = listOf(mutableListOf(), mutableListOf())
 

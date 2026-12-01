@@ -5,7 +5,18 @@
   "name": "${name}",
   "description": "NPC Assembler addon to integrate with Cobblemon",
   "authors": [
-    "macuguita"
+    {
+      "name": "macuguita",
+      "contact": {
+        "homepage": "https://macuguita.com"
+      }
+    },
+    {
+      "name": "To0pa",
+      "contact": {
+        "homepage": "https://to0pa.net/"
+      }
+    }
   ],
   "license": "MIT",
   "icon": "assets/${id}/icon.png",

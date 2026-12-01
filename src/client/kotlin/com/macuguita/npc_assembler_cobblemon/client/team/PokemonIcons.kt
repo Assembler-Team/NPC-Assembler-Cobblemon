@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 package com.macuguita.npc_assembler_cobblemon.client.team
 
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties
@@ -14,6 +16,7 @@ import net.to0pa.npc_assembler.client.impl.Theme
 import org.joml.Quaternionf
 import org.joml.Vector3f
 import java.util.Locale
+import kotlin.math.roundToInt
 
 object PokemonIcons {
     private val ROTATION: Quaternionf get() = Quaternionf().fromEulerXYZDegrees(Vector3f(13f, 35f, 0f))
@@ -35,7 +38,7 @@ object PokemonIcons {
                 scale = scale,
                 profileTransformType = ProfileTransformType.SUMMARY
             )
-        } catch (e: RuntimeException) {
+        } catch (_: RuntimeException) {
         }
         graphics.pose().popPose()
     }
@@ -60,7 +63,7 @@ object PokemonIcons {
                 scale = scale,
                 profileTransformType = ProfileTransformType.SUMMARY
             )
-        } catch (e: RuntimeException) {
+        } catch (_: RuntimeException) {
         }
         graphics.pose().popPose()
         return true
@@ -71,7 +74,9 @@ object PokemonIcons {
         val topLeft = pose.transformPosition(Vector3f(x1.toFloat(), y1.toFloat(), 0f))
         val bottomRight = pose.transformPosition(Vector3f(x2.toFloat(), y2.toFloat(), 0f))
         graphics.flush()
-        graphics.enableScissor(Math.round(topLeft.x()), Math.round(topLeft.y()), Math.round(bottomRight.x()), Math.round(bottomRight.y()))
+        graphics.enableScissor(topLeft.x().roundToInt(), topLeft.y().roundToInt(), bottomRight.x().roundToInt(),
+            bottomRight.y().roundToInt()
+        )
         try {
             draw()
         } finally {

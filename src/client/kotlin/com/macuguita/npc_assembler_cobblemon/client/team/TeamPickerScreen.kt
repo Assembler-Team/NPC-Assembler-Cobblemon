@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 package com.macuguita.npc_assembler_cobblemon.client.team
 
 import net.minecraft.ChatFormatting
@@ -5,17 +7,19 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.util.Mth
+import net.to0pa.npc_assembler.client.api.EditorSkinScreen
 import net.to0pa.npc_assembler.client.impl.GuiUtil
 import net.to0pa.npc_assembler.client.impl.Theme
 import net.to0pa.npc_assembler.client.impl.editor.EditorSkin
 import java.util.function.Consumer
+import kotlin.math.roundToInt
 
 abstract class TeamPickerScreen<T>(
     private val parentScreen: Screen,
     private val onPick: Consumer<T>,
     private val onRebuild: Runnable,
     title: Component
-) : Screen(title) {
+) : Screen(title), EditorSkinScreen {
 
     protected val layer: Float
         get() = if (parentScreen is TeamPickerScreen<*>) parentScreen.layer + 200f else 300f
@@ -116,7 +120,7 @@ abstract class TeamPickerScreen<T>(
     protected fun clickScrollbar(mx: Double, my: Double, trackX: Int, listY: Int, trackH: Int, shown: Int, rows: Int): Boolean {
         val max = maxScroll(shown, rows)
         if (max > 0 && mx >= trackX && mx < trackX + 4 && my >= listY && my < listY + trackH) {
-            scroll = Math.round((my - listY) / trackH * max).toInt()
+            scroll = ((my - listY) / trackH * max).roundToInt()
             return true
         }
         return false

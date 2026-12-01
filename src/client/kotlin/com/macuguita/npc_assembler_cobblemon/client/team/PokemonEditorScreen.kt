@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 package com.macuguita.npc_assembler_cobblemon.client.team
 
 import com.cobblemon.mod.common.api.moves.Moves
@@ -13,7 +15,6 @@ import com.cobblemon.mod.common.pokemon.FormData
 import com.cobblemon.mod.common.pokemon.Gender
 import com.cobblemon.mod.common.pokemon.IVs
 import com.cobblemon.mod.common.pokemon.PokemonStats
-import com.cobblemon.mod.common.pokemon.Species
 import com.cobblemon.mod.common.util.asIdentifierDefaultingNamespace
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractButton
@@ -29,7 +30,6 @@ import net.to0pa.npc_assembler.client.impl.editor.EditorSkin
 import net.to0pa.npc_assembler.client.impl.editor.ItemPickerScreen
 import java.util.Locale
 import java.util.function.Consumer
-import java.util.function.Function
 
 class PokemonEditorScreen(
     private val backScreen: Screen,
@@ -74,10 +74,12 @@ class PokemonEditorScreen(
             Component.translatable("npc_assembler_cobblemon.editor.start_battle.change_species")) { openSpeciesPicker() })
         y += BUTTON_H + 4
         addRenderableWidget(EditorSkin.Toggle(x, y, PREVIEW_W, Component.translatable("npc_assembler_cobblemon.editor.start_battle.shiny"),
-            working.shiny ?: false, Consumer { working.shiny = it }))
+            working.shiny ?: false
+        ) { working.shiny = it })
         y += EditorSkin.Toggle.HEIGHT + 2
         addRenderableWidget(EditorSkin.Toggle(x, y, PREVIEW_W, Component.translatable("npc_assembler_cobblemon.editor.start_battle.alpha"),
-            working.isAlpha ?: false, Consumer { working.isAlpha = it }))
+            working.isAlpha ?: false
+        ) { working.isAlpha = it })
     }
 
     private fun openSpeciesPicker() {
@@ -225,7 +227,7 @@ class PokemonEditorScreen(
     private fun field(x: Int, y: Int, w: Int, maxLength: Int, value: String, setter: (String) -> Unit) {
         val box = EditorSkin.Field(font, x, y, w, FIELD_H, Component.empty())
         box.setMaxLength(maxLength)
-        box.setValue(value)
+        box.value = value
         box.setResponder { setter(it) }
         addRenderableWidget(box)
     }
@@ -292,20 +294,20 @@ class PokemonEditorScreen(
 
         private fun stack(): ItemStack {
             val id = working.heldItem?.let { ResourceLocation.tryParse(it.trim().lowercase(Locale.ROOT)) } ?: return ItemStack.EMPTY
-            return BuiltInRegistries.ITEM.getOptional(id).map { ItemStack(it) }.orElse(ItemStack.EMPTY)
+            return BuiltInRegistries.ITEM.getOptional(id).map { ItemStack(it) }.orElse(ItemStack.EMPTY)!!
         }
 
         override fun onPress() {
             val screen = this@PokemonEditorScreen
             val editor = backScreen as? EditorScreen
             if (editor == null) {
-                minecraft?.setScreen(TeamItemPickerScreen(screen, Consumer { id -> working.heldItem = id }, Runnable {}))
+                minecraft?.setScreen(TeamItemPickerScreen(screen, { id -> working.heldItem = id }, {}))
                 return
             }
-            minecraft?.setScreen(ItemPickerScreen(editor, Consumer { stack ->
+            minecraft?.setScreen(ItemPickerScreen(editor) { stack ->
                 if (!stack.isEmpty) working.heldItem = BuiltInRegistries.ITEM.getKey(stack.item).toString()
                 minecraft?.setScreen(screen)
-            }))
+            })
         }
 
         override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
@@ -339,14 +341,14 @@ class PokemonEditorScreen(
         const val COL_W = 140
         const val CAPTION_H = 11
         const val GAP = 4
-        const val ROW = CAPTION_H + TeamPickerScreen.FIELD_H + GAP
+        const val ROW = CAPTION_H + FIELD_H + GAP
         const val STAT_ROW = 18
         const val STAT_LABEL_W = 22
         const val EV_TOTAL = 510
         const val IV_TOTAL = 186
-        const val PANEL_W = TeamPickerScreen.PAD * 4 + PREVIEW_W + COL_W * 2
-        const val PANEL_H = TeamPickerScreen.PAD + 12 + 4 +
-            (CAPTION_H + 18 + GAP) + (CAPTION_H + (TeamPickerScreen.BUTTON_H + 2) * 2 + GAP - 2) +
-            (CAPTION_H + STAT_ROW * 3 + GAP) * 2 + 2 + TeamPickerScreen.BUTTON_H + TeamPickerScreen.PAD
+        const val PANEL_W = PAD * 4 + PREVIEW_W + COL_W * 2
+        const val PANEL_H = PAD + 12 + 4 +
+            (CAPTION_H + 18 + GAP) + (CAPTION_H + (BUTTON_H + 2) * 2 + GAP - 2) +
+            (CAPTION_H + STAT_ROW * 3 + GAP) * 2 + 2 + BUTTON_H + PAD
     }
 }

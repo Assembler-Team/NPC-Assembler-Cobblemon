@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 package com.macuguita.npc_assembler_cobblemon.client
 
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties
@@ -134,7 +136,7 @@ object CobblemonBlockEditors {
         val box = EditorSkin.Area(panel.font(), panel.left(), panel.cursorY(), panel.contentWidth(), MOLANG_BOX_H,
             Component.translatable("npc_assembler_cobblemon.editor.run_molang.hint"), Component.empty())
         box.setCharacterLimit(2048)
-        box.setValue(block.expression)
+        box.value = block.expression
         box.setValueListener { value ->
             block.expression = value
             panel.changed()

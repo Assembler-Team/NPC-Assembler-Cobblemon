@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 package com.macuguita.npc_assembler_cobblemon.program
 
 import com.bedrockk.molang.MoLang
@@ -14,8 +16,7 @@ import net.to0pa.npc_assembler.api.Program
 import net.to0pa.npc_assembler.impl.backport.valueio.ValueInput
 import net.to0pa.npc_assembler.impl.backport.valueio.ValueOutput
 
-class RunMolangProgram(id: String?, expression: String) : Program(id) {
-    var expression: String = expression
+class RunMolangProgram(id: String?, var expression: String) : Program(id) {
 
     override fun kind(): BlockKind = CobblemonBlocks.RUN_MOLANG
 
