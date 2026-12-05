@@ -31,6 +31,31 @@ abstract class SearchListScreen<E>(
 
     protected abstract fun drawRow(graphics: GuiGraphics, entry: E, x: Int, y: Int, rowWidth: Int, partialTick: Float)
 
+    /**
+     * Height of an extra row between the search field and the list (e.g. filter tabs), 0 for none.
+     */
+    protected open fun headerHeight(): Int = 0
+
+    /**
+     * Draws the extra row (only called when [headerHeight] is not 0), after the widgets so it can draw tooltips.
+     */
+    protected open fun renderHeader(graphics: GuiGraphics, x: Int, y: Int, width: Int, mouseX: Double, mouseY: Double) {}
+
+    /**
+     * A click on the panel, before the list handles it. True when the extra row used it.
+     */
+    protected open fun clickHeader(x: Int, y: Int, width: Int, mouseX: Double, mouseY: Double): Boolean = false
+
+    /**
+     * Adds buttons to the left of Cancel, whose left edge is [cancelX], on the row at [buttonY].
+     */
+    protected open fun buildButtons(cancelX: Int, buttonY: Int) {}
+
+    /**
+     * Extra filter on top of the search words.
+     */
+    protected open fun matches(entry: E): Boolean = true
+
     private var all: List<E> = emptyList()
     private var shown: List<E> = emptyList()
     private var search: EditBox? = null
@@ -38,12 +63,14 @@ abstract class SearchListScreen<E>(
     private var panelH = 0
     private var listX = 0
     private var listY = 0
+    private var headerY = 0
     private var rows = 0
 
     override fun build() {
         if (all.isEmpty()) all = entries()
         panelW = PAD * 2 + listW + SCROLL_W
-        val fixed = PAD + 12 + FIELD_H + 6 + 6 + BUTTON_H + PAD
+        val header = if (headerHeight() > 0) headerHeight() + 4 else 0
+        val fixed = PAD + 12 + FIELD_H + 6 + header + 6 + BUTTON_H + PAD
         rows = Mth.clamp((height - 20 - fixed) / rowH, 4, maxRows)
         panelH = fixed + rows * rowH
         fitToScreen(panelW, panelH)
@@ -51,7 +78,8 @@ abstract class SearchListScreen<E>(
         top = centeredTop(panelH)
         val searchY = top + PAD + 12
         listX = left + PAD
-        listY = searchY + FIELD_H + 6
+        headerY = searchY + FIELD_H + 6
+        listY = headerY + header
 
         val query = search?.value ?: ""
         val hint = Component.translatable("npc_assembler_cobblemon.editor.picker.search")
@@ -63,14 +91,18 @@ abstract class SearchListScreen<E>(
         search = field
         addRenderableWidget(field)
         setInitialFocus(field)
-        addRenderableWidget(EditorSkin.SkinnedButton("button", left + panelW - PAD - 56, listY + rows * rowH + 6, 56, BUTTON_H,
+        val cancelX = left + panelW - PAD - 56
+        val buttonY = listY + rows * rowH + 6
+        addRenderableWidget(EditorSkin.SkinnedButton("button", cancelX, buttonY, 56, BUTTON_H,
             Component.translatable("gui.cancel")) { onClose() })
+        buildButtons(cancelX, buttonY)
         refresh()
     }
 
-    private fun refresh() {
+    protected fun refresh() {
         val words = (search?.value ?: "").lowercase(Locale.ROOT).trim().split(Regex("\\s+"))
         shown = all.filter { entry ->
+            if (!matches(entry)) return@filter false
             val text = searchText(entry)
             words.all { it.isEmpty() || text.contains(it) }
         }
@@ -105,12 +137,14 @@ abstract class SearchListScreen<E>(
         }
         drawScrollbar(graphics, listX + listW + 2, listY, rows * rowH, shown.size, rows)
         super.render(graphics, mx.toInt(), my.toInt(), partialTick)
+        if (headerHeight() > 0) renderHeader(graphics, listX, headerY, panelW - PAD * 2, mx, my)
         endWindow(graphics)
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         val mx = toPanelX(mouseX)
         val my = toPanelY(mouseY)
+        if (headerHeight() > 0 && clickHeader(listX, headerY, panelW - PAD * 2, mx, my)) return true
         val index = rowAt(mx, my)
         if (index >= 0) {
             pick(value(shown[index]))
@@ -126,4 +160,4 @@ abstract class SearchListScreen<E>(
     companion object {
         const val SCROLL_W = 6
     }
-}
+}

@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.util.Mth
-import net.to0pa.npc_assembler.client.api.EditorSkinScreen
 import net.to0pa.npc_assembler.client.impl.GuiUtil
 import net.to0pa.npc_assembler.client.impl.Theme
 import net.to0pa.npc_assembler.client.impl.editor.EditorSkin
@@ -19,7 +18,7 @@ abstract class TeamPickerScreen<T>(
     private val onPick: Consumer<T>,
     private val onRebuild: Runnable,
     title: Component
-) : Screen(title), EditorSkinScreen {
+) : Screen(title) { // TODO restore ", EditorSkinScreen" once the NPC Assembler build that has it is published
 
     protected val layer: Float
         get() = if (parentScreen is TeamPickerScreen<*>) parentScreen.layer + 200f else 300f

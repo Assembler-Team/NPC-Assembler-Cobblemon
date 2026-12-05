@@ -15,7 +15,9 @@ import com.cobblemon.mod.common.pokemon.FormData
 import com.cobblemon.mod.common.pokemon.Gender
 import com.cobblemon.mod.common.pokemon.IVs
 import com.cobblemon.mod.common.pokemon.PokemonStats
+import com.cobblemon.mod.common.pokemon.Species
 import com.cobblemon.mod.common.util.asIdentifierDefaultingNamespace
+import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractButton
 import net.minecraft.client.gui.narration.NarrationElementOutput
@@ -62,6 +64,7 @@ class PokemonEditorScreen(
         buildPreviewColumn(left + PAD)
         buildIdentityColumn(left + PAD + PREVIEW_W + PAD)
         buildBattleColumn(left + PAD + PREVIEW_W + PAD + COL_W + PAD)
+        buildMoves(left + PAD, contentTop + MOVES_TOP)
 
         val buttonY = top + PANEL_H - PAD - BUTTON_H
         addRenderableWidget(EditorSkin.SkinnedButton("button", left + PANEL_W - PAD - 60, buttonY, 60, BUTTON_H,
@@ -114,24 +117,16 @@ class PokemonEditorScreen(
         y += ROW
 
         caption("cobblemon.ui.pokedex.info.form", x, y)
-        choice(x, y + CAPTION_H, COL_W, listOf("") + formNames(), working.form ?: "", { formOption(it) }) {
-            working.form = it.ifEmpty { null }
-            if (working.ability != null && working.ability !in formAbilities()) working.ability = null
-            clearWidgets()
-            build()
-        }
+        val formButton = EditorSkin.SkinnedButton("button", x, y + CAPTION_H, COL_W, FIELD_H, formLabel()) { openFormPicker() }
+        // greyed out when the species has nothing to choose from
+        formButton.active = currentSpecies()?.let { FormPickerScreen.forms(it).size > 1 } ?: false
+        addRenderableWidget(formButton)
         y += ROW
 
         caption("cobblemon.ui.info.nature", x, y)
-        choice(
-            x,
-            y + CAPTION_H,
-            COL_W,
-            listOf("") + Natures.all().map { it.name.path }.sorted(),
-            working.nature ?: "",
-            { cobblemonOption("cobblemon.nature", it) }) {
-            working.nature = it.ifEmpty { null }
-        }
+        addRenderableWidget(EditorSkin.SkinnedButton("button", x, y + CAPTION_H, COL_W, FIELD_H, natureLabel()) {
+            minecraft?.setScreen(NaturePickerScreen(this, working.nature, { working.nature = it.ifEmpty { null } }, {}))
+        })
         y += ROW
 
         caption("cobblemon.ui.info.ability", x, y)
@@ -147,15 +142,37 @@ class PokemonEditorScreen(
         y += ROW
 
         caption("npc_assembler_cobblemon.editor.start_battle.tera_type", x, y)
-        choice(
+        addRenderableWidget(TypeChoice(
             x,
             y + CAPTION_H,
             COL_W,
+            FIELD_H,
             listOf("") + TeraTypes.map { it.id.path }.sorted(),
             working.teraType ?: "",
-            { cobblemonOption("cobblemon.type", it) }) {
+            { cobblemonOption("cobblemon.type", it) },
+            { TypeIcons.teraElementalType(it) }) {
             working.teraType = it.ifEmpty { null }
-        }
+        })
+    }
+
+    private fun currentSpecies(): Species? =
+        working.species?.asIdentifierDefaultingNamespace()?.let { PokemonSpecies.getByIdentifier(it) }
+
+    /**
+     * The form button's text: the chosen form's name, the standard form's name when none is chosen.
+     */
+    private fun formLabel(): Component {
+        val species = currentSpecies() ?: return Component.literal("—")
+        val form = currentForm() ?: species.standardForm
+        return FormPickerScreen.formName(species, form)
+    }
+
+    private fun openFormPicker() {
+        val species = currentSpecies() ?: return
+        minecraft?.setScreen(FormPickerScreen(this, species, { value ->
+            working.form = value.ifEmpty { null }
+            if (working.ability != null && working.ability !in formAbilities()) working.ability = null
+        }, {}))
     }
 
     private fun buildBattleColumn(x: Int) {
@@ -164,17 +181,6 @@ class PokemonEditorScreen(
         addRenderableWidget(HeldItemSlot(x, y + CAPTION_H))
         field(x + 22, y + CAPTION_H + 1, COL_W - 22, 100, working.heldItem ?: "") { working.heldItem = it.ifEmpty { null } }
         y += CAPTION_H + 18 + GAP
-
-        caption("cobblemon.ui.moves", x, y)
-        val moveW = (COL_W - 2) / 2
-        for (i in 0..3) {
-            val bx = x + (i % 2) * (moveW + 2)
-            val by = y + CAPTION_H + (i / 2) * (BUTTON_H + 2)
-            val current = working.moves?.getOrNull(i) ?: ""
-            val name = if (current.isEmpty()) Component.literal("—") else Moves.getByName(current)?.displayName ?: Component.literal(current)
-            addRenderableWidget(EditorSkin.SkinnedButton("button", bx, by, moveW, BUTTON_H, name) { openMovePicker(i) })
-        }
-        y += CAPTION_H + (BUTTON_H + 2) * 2 + GAP - 2
 
         val evs = working.evs ?: EVs().also { working.evs = it }
         statCaption("cobblemon.ui.stats.evs", evs, EV_TOTAL, x, y)
@@ -186,13 +192,40 @@ class PokemonEditorScreen(
         statGrid(ivs, x, y + CAPTION_H, 0..31, IV_TOTAL) { working.ivs = ivs }
     }
 
+    /**
+     * The 4 move buttons, 2 by 2, across the whole window under the three columns.
+     */
+    private fun buildMoves(x: Int, y: Int) {
+        captions.add(Triple({ Component.translatable("cobblemon.ui.moves").withStyle(ChatFormatting.BOLD) }, x, y))
+        val moveW = (MOVES_W - MOVE_GAP) / 2
+        for (i in 0..3) {
+            val bx = x + (i % 2) * (moveW + MOVE_GAP)
+            val by = y + CAPTION_H + (i / 2) * (BUTTON_H + 2)
+            val current = working.moves?.getOrNull(i) ?: ""
+            val move = if (current.isEmpty()) null else Moves.getByName(current)
+            val name = if (current.isEmpty()) Component.literal("—") else move?.displayName ?: Component.literal(current)
+            addRenderableWidget(TypeIconButton(bx, by, moveW, BUTTON_H, name, move?.elementalType) { openMovePicker(i) })
+        }
+    }
+
     private fun openMovePicker(slot: Int) {
+        val hasMove = !working.moves?.getOrNull(slot).isNullOrEmpty()
         minecraft?.setScreen(MovePickerScreen(this, { moveId ->
             val moves = (working.moves ?: emptyList()).toMutableList()
             while (moves.size <= slot) moves.add("")
             moves[slot] = moveId
             working.moves = moves
-        }, {}))
+        }, {}, if (hasMove) Runnable { removeMove(slot) } else null))
+    }
+
+    /**
+     * Empties a move slot. A pokemon may know 1 to 4 moves; with none left, Cobblemon gives it its default level-up moves.
+     */
+    private fun removeMove(slot: Int) {
+        val moves = (working.moves ?: return).toMutableList()
+        if (slot < moves.size) moves[slot] = ""
+        // the moves after it slide up, so the list never has gaps
+        working.moves = moves.filter { it.isNotEmpty() }.ifEmpty { null }
     }
 
     private fun statGrid(stats: PokemonStats, x: Int, y: Int, range: IntRange, totalLimit: Int, store: () -> Unit) {
@@ -230,27 +263,23 @@ class PokemonEditorScreen(
         return working.form?.let { form -> species.forms.firstOrNull { it.formOnlyShowdownId().equals(form, true) } } ?: species.standardForm
     }
 
-        private fun formNames(): List<String> {
-        val id = working.species?.asIdentifierDefaultingNamespace() ?: return emptyList()
-        val species = PokemonSpecies.getByIdentifier(id) ?: return emptyList()
-        return species.forms.map { it.formOnlyShowdownId() }.distinct().sorted()
-    }
-
     private fun formAbilities(): List<String> =
         currentForm()?.abilities?.map { it.template.name }?.distinct()?.sorted() ?: emptyList()
+
+    /**
+     * The nature button's text: the nature's name.
+     */
+    private fun natureLabel(): Component {
+        val id = working.nature ?: return Component.literal("—")
+        val nature = Natures.all().firstOrNull { it.name.path.equals(id.substringAfter(':'), true) }
+            ?: return cobblemonOption("cobblemon.nature", id)
+        return Component.translatable(nature.displayName)
+    }
 
     private fun cobblemonOption(prefix: String, value: String): Component =
         if (value.isEmpty()) Component.literal("—")
         else if (I18n.exists("$prefix.$value")) Component.translatable("$prefix.$value")
         else Component.literal(PokemonIcons.prettyName(value))
-
-    private fun formOption(formId: String): Component {
-        if (formId.isEmpty()) return Component.literal("—")
-        val speciesPath = working.species?.asIdentifierDefaultingNamespace()?.path
-            ?: return Component.literal(PokemonIcons.prettyName(formId))
-        val key = "cobblemon.ui.pokedex.info.form.$speciesPath-$formId"
-        return if (I18n.exists(key)) Component.translatable(key) else Component.literal(PokemonIcons.prettyName(formId))
-    }
 
     private fun caption(key: String, x: Int, y: Int) {
         val text = Component.translatable(key)
@@ -263,7 +292,7 @@ class PokemonEditorScreen(
     private fun statCaption(key: String, stats: PokemonStats, total: Int?, x: Int, y: Int) {
         captions.add(Triple({
             val sum = statKeys.sumOf { stats[it] ?: 0 }
-            val comp = Component.translatable(key)
+            val comp = Component.empty().append(Component.translatable(key).withStyle(ChatFormatting.BOLD))
             total?.let { comp.append(Component.literal("  $sum/$total")) }
             comp
         }, x, y))
@@ -391,8 +420,20 @@ class PokemonEditorScreen(
         const val EV_TOTAL = 510
         const val IV_TOTAL = 186
         const val PANEL_W = PAD * 4 + PREVIEW_W + COL_W * 2
-        const val PANEL_H = PAD + 12 + 4 +
-            (CAPTION_H + 18 + GAP) + (CAPTION_H + (BUTTON_H + 2) * 2 + GAP - 2) +
-            (CAPTION_H + STAT_ROW * 3 + GAP) * 2 + 2 + BUTTON_H + PAD
+        const val MOVES_W = PANEL_W - PAD * 2
+        const val MOVE_GAP = 4
+
+        /**
+         * Space between the moves and what is above and below them.
+         */
+        const val SECTION_GAP = 8
+
+        /**
+         * Bottom of the three columns, from contentTop: identity column (6 rows) and battle column (held item, EVs, IVs).
+         */
+        const val COLUMNS_H_LEFT = ROW * 6 - GAP
+        const val COLUMNS_H_RIGHT = (CAPTION_H + 18 + GAP) + (CAPTION_H + STAT_ROW * 3 + GAP) * 2 - GAP
+        val MOVES_TOP = maxOf(COLUMNS_H_LEFT, COLUMNS_H_RIGHT) + SECTION_GAP
+        val PANEL_H = PAD + 12 + 4 + MOVES_TOP + CAPTION_H + BUTTON_H * 2 + 2 + SECTION_GAP + BUTTON_H + PAD
     }
-}
+}

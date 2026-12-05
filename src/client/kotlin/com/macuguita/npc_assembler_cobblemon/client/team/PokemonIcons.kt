@@ -4,6 +4,7 @@ package com.macuguita.npc_assembler_cobblemon.client.team
 
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies
+import com.cobblemon.mod.common.pokemon.FormData
 import com.cobblemon.mod.common.pokemon.RenderablePokemon
 import com.cobblemon.mod.common.pokemon.Species
 import com.cobblemon.mod.common.client.gui.ProfileTransformType
@@ -72,6 +73,29 @@ object PokemonIcons {
         return true
     }
 
+    /**
+     * Draws [form] of [species] (its aspects only, no shiny or gender), like [drawSpecies].
+     */
+    fun drawForm(graphics: GuiGraphics, species: Species, form: FormData, centerX: Int, topY: Int, scale: Float, partialTick: Float,
+                 state: FloatingState = FloatingState()) {
+        graphics.pose().pushPose()
+        graphics.pose().translate(centerX.toDouble(), topY.toDouble(), 50.0)
+        graphics.pose().scale(1f, 1f, 1f / scale)
+        try {
+            drawProfilePokemon(
+                renderablePokemon = RenderablePokemon(species, form.aspects.toSet()),
+                matrixStack = graphics.pose(),
+                rotation = ROTATION,
+                state = state,
+                partialTicks = partialTick,
+                scale = scale,
+                profileTransformType = ProfileTransformType.SUMMARY
+            )
+        } catch (_: RuntimeException) {
+        }
+        graphics.pose().popPose()
+    }
+
     fun clipped(graphics: GuiGraphics, x1: Int, y1: Int, x2: Int, y2: Int, draw: () -> Unit) {
         val pose = graphics.pose().last().pose()
         val topLeft = pose.transformPosition(Vector3f(x1.toFloat(), y1.toFloat(), 0f))
@@ -107,4 +131,4 @@ object PokemonIcons {
 
     fun displayName(properties: PokemonProperties): String =
         properties.nickname?.string?.ifEmpty { null } ?: speciesName(properties)
-}
+}

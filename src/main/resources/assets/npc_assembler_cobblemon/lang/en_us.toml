@@ -24,6 +24,9 @@ edit_team_text = "Edit team as text"
 team_help = "Pokemon properties separated by | or a new line, e.g. pikachu level=50 | charizard level=60"
 add_pokemon = "+ Add Pokemon"
 remove = "Remove pokemon"
+remove_move = "Remove"
+pick_nature = "Choose a nature"
+pick_form = "Choose a form"
 change_species = "Change"
 no_species = "No species chosen"
 pick_species = "Choose a pokemon"
@@ -55,6 +58,7 @@ not_enough_pokemon = "You need at least %s pokemon on your team for this battle!
 [npc_assembler_cobblemon.editor.picker]
 search = "Search..."
 nothing = "Nothing found"
+all = "All"
 
 [npc_assembler_cobblemon.editor.run_molang]
 expression = "MoLang expression"
