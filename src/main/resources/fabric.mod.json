@@ -32,7 +32,7 @@
   "depends": {
     "fabricloader": ">=0.17",
     "minecraft": "${minecraft}",
-    "fabric-language-kotlin": ">=1.14.2",
+    "fabric-language-kotlin": ">=1.13.6",
     "npc_assembler": "*",
     "cobblemon": "*"
   }
