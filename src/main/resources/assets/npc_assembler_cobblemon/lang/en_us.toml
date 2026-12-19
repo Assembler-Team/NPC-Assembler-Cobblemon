@@ -7,6 +7,14 @@ cobblemon = "Cobblemon"
 [npc_assembler_cobblemon.npc_block]
 start_battle = "Start Battle"
 run_molang = "Run Molang"
+pokemon_value = "Pokemon"
+grab_pokemon_value = "Pokemon from player team"
+pokemon_level_value = "Get level of pokemon"
+pokemon_name_value = "Get name of pokemon"
+pokemon_has_value = "Same pokemon has"
+
+[npc_assembler_cobblemon.npc_subcategory]
+values = "Pokemon values"
 
 [npc_assembler_cobblemon.editor.branch]
 battle_won = "Player wins"
@@ -40,6 +48,9 @@ shiny = "Shiny"
 alpha = "Alpha"
 held_item = "Held item"
 pick = "Pick"
+pokemon_line = "Pokemon %s"
+from_value = "Pokemon from a value block"
+random_nature = "No nature"
 
 [npc_assembler_cobblemon.editor.start_battle.formats]
 singles = "Singles"
@@ -64,3 +75,43 @@ all = "All"
 expression = "MoLang expression"
 hint = "v.player.tell('Hello!');"
 help = "Runs when the NPC reaches this block. Text variables are filled in first."
+open_editor = "Open text editor"
+
+[npc_assembler_cobblemon.editor.pokemon_value]
+pokemon = "Pokemon"
+species = "Species"
+level = "Level"
+nickname = "Nickname"
+shiny = "Shiny"
+summary = "%s Lv%s"
+edit = "Click to edit this pokemon"
+inline_level = "Lv"
+inline_nickname = "named"
+inline_shiny = "shiny"
+
+[npc_assembler_cobblemon.editor.grab_pokemon]
+player = "Player"
+slot = "Team slot (1-6)"
+summary = "Team slot %s"
+inline = "Pokemon from"
+inline_slot = "team, slot"
+player_help = "The player whose team is read: put a Player UUID block, or any text with a UUID or a player name, in the hole. An empty hole means the player in the dialog. Players who are offline work too, if they have played on this server."
+help = "An empty slot or an unknown player gives nothing, so the setting this block is in keeps its own value."
+
+[npc_assembler_cobblemon.editor.pokemon_level]
+pokemon = "Pokemon"
+inline = "Level of"
+help = "The level of the pokemon in the hole. A pokemon written without a level counts as level 50."
+
+[npc_assembler_cobblemon.editor.pokemon_name]
+pokemon = "Pokemon"
+inline = "Name of"
+help = "The nickname of the pokemon in the hole, or its species name when it has none."
+
+[npc_assembler_cobblemon.editor.pokemon_has]
+pokemon = "Pokemon"
+wanted = "Has"
+inline = "same pokemon has"
+include_properties = "Included properties"
+help = "True when the first pokemon is the species of the second one."
+help_properties = "True when the first pokemon is the species of the second one and has every property written in it (level, shiny, nature, moves...). What the second one leaves out is not checked."

@@ -16,11 +16,10 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.resources.language.I18n
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
-import net.to0pa.npc_assembler.client.impl.Theme
+import net.to0pa.npc_assembler.impl.theme.Theme
 import org.joml.Quaternionf
 import org.joml.Vector3f
 import java.util.Locale
-import kotlin.math.roundToInt
 
 object PokemonIcons {
     private val ROTATION: Quaternionf get() = Quaternionf().fromEulerXYZDegrees(Vector3f(13f, 35f, 0f))
@@ -96,22 +95,6 @@ object PokemonIcons {
         graphics.pose().popPose()
     }
 
-    fun clipped(graphics: GuiGraphics, x1: Int, y1: Int, x2: Int, y2: Int, draw: () -> Unit) {
-        val pose = graphics.pose().last().pose()
-        val topLeft = pose.transformPosition(Vector3f(x1.toFloat(), y1.toFloat(), 0f))
-        val bottomRight = pose.transformPosition(Vector3f(x2.toFloat(), y2.toFloat(), 0f))
-        graphics.flush()
-        graphics.enableScissor(topLeft.x().roundToInt(), topLeft.y().roundToInt(), bottomRight.x().roundToInt(),
-            bottomRight.y().roundToInt()
-        )
-        try {
-            draw()
-        } finally {
-            graphics.flush()
-            graphics.disableScissor()
-        }
-    }
-
     fun prettyName(name: String): String =
         name.split('_').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase(Locale.ROOT) } }
 
@@ -131,4 +114,17 @@ object PokemonIcons {
 
     fun displayName(properties: PokemonProperties): String =
         properties.nickname?.string?.ifEmpty { null } ?: speciesName(properties)
-}
+
+    /** All forms of [species], the standard one first (Cobblemon leaves Species.forms empty for single-form species). */
+    fun forms(species: Species): List<FormData> =
+        species.forms.ifEmpty { listOf(species.standardForm) }.distinctBy { it.formOnlyShowdownId() }
+
+    fun formValue(species: Species, form: FormData): String =
+        if (form.formOnlyShowdownId() == species.standardForm.formOnlyShowdownId()) "" else form.formOnlyShowdownId()
+
+    /** Cobblemon's Pokedex name for the form when it has one (e.g. "Alolan Form"), else the form's own name. */
+    fun formName(species: Species, form: FormData): Component {
+        val key = "cobblemon.ui.pokedex.info.form.${species.resourceIdentifier.path}-${form.formOnlyShowdownId()}"
+        return if (I18n.exists(key)) Component.translatable(key) else Component.literal(prettyName(form.name))
+    }
+}

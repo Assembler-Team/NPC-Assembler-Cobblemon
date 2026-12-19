@@ -2,7 +2,7 @@
 mod.id = "npc_assembler_cobblemon"
 mod.name = "NPC Assembler: Cobblemon"
 mod.group = "com.macuguita.npc_assembler_cobblemon"
-mod.version = "0.1.0"
+mod.version = "0.1.2"
 
 publish.status = "stable"
 publish.dry_run = false
@@ -25,7 +25,8 @@ deps.icu4j_version = "71.1"
 # List of releases to be marked compatible on Modrinth/Curseforge
 mod.mc_releases = ["1.21.1"]
 deps.cobblemon_version = "1.8.4+1.21.1"
-deps.npc_assembler_version = "0.0.1+1.21.1"
+deps.npc_assembler_version = "0.0.3+1.21.1"
+deps.mod_assembler = "0.1.3+1.21.1"
 
 [fabric."1.21.1"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml

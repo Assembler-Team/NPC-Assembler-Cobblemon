@@ -2,17 +2,13 @@
 
 package com.macuguita.npc_assembler_cobblemon.program
 
-import com.bedrockk.molang.MoLang
-import com.cobblemon.mod.common.api.molang.MoLangFunctions
 import com.macuguita.npc_assembler_cobblemon.CobblemonBlocks
-import com.macuguita.npc_assembler_cobblemon.NPCAssemblerCobblemonCommon
-import net.minecraft.ChatFormatting
-import net.minecraft.network.chat.Component
-import net.minecraft.world.entity.LivingEntity
-import net.to0pa.npc_assembler.api.BlockContext
-import net.to0pa.npc_assembler.api.BlockKind
-import net.to0pa.npc_assembler.api.BlockResult
-import net.to0pa.npc_assembler.api.Program
+import com.macuguita.npc_assembler_cobblemon.CobblemonFunctions
+import net.to0pa.npc_assembler.api.block.BlockCompiler
+import net.to0pa.npc_assembler.api.block.BlockKind
+import net.to0pa.npc_assembler.api.block.ExternalSetting
+import net.to0pa.npc_assembler.api.block.Program
+import net.to0pa.npc_assembler.api.value.ValueType
 import net.to0pa.npc_assembler.impl.backport.valueio.ValueInput
 import net.to0pa.npc_assembler.impl.backport.valueio.ValueOutput
 
@@ -20,41 +16,31 @@ class RunMolangProgram(id: String?, var expression: String) : Program(id) {
 
     override fun kind(): BlockKind = CobblemonBlocks.RUN_MOLANG
 
-    override fun run(context: BlockContext): BlockResult {
-        val filled = context.fill(expression)
-        try {
-            val expressions = MoLang.parse(filled)
-            val source = context.source()
-            val runtime = with(MoLangFunctions) { MoLang.createRuntime().setup() }
-            with(MoLangFunctions) {
-                val query = runtime.environment.query
-                query.addEntityFunctions(source)
-                if (source is LivingEntity) {
-                    query.addLivingEntityFunctions(source)
-                }
-                runtime.environment.setSimpleVariable("player", context.player().asMoLangValue())
-            }
-            val result = runtime.execute(expressions)
-            NPCAssemblerCobblemonCommon.LOGGER.debug("MoLang block ran, result: {}", result)
-        } catch (e: RuntimeException) {
-            NPCAssemblerCobblemonCommon.LOGGER.warn(
-                "MoLang expression of NPC program {} failed: {}", context.program().info.name, filled, e
-            )
-            context.player().sendSystemMessage(
-                Component.literal("MoLang error: ${e.message}").withStyle(ChatFormatting.RED)
-            )
-        }
-        return BlockResult.next()
+    override fun externalSettings(): List<ExternalSetting<*>> = SETTINGS
+
+    override fun ownValue(setting: ExternalSetting<*>): Any? = if (setting == EXPRESSION_SETTING) expression else null
+
+    override fun setOwnValue(setting: ExternalSetting<*>, value: Any) {
+        if (setting == EXPRESSION_SETTING && value is String) expression = value
+    }
+
+    override fun compile(compiler: BlockCompiler) {
+        compiler.call(CobblemonFunctions.RUN_MOLANG, compiler.setting(EXPRESSION_SETTING, expression))
     }
 
     override fun write(output: ValueOutput) {
         output.putString("expression", expression)
     }
 
-    override fun copy(): RunMolangProgram = RunMolangProgram(id, expression)
+    override fun copy(): RunMolangProgram = copyExternals(RunMolangProgram(id, expression))
 
     companion object {
         const val DEFAULT_EXPRESSION: String = "v.player.tell('Hello from molang!');"
+        const val MAX_LENGTH: Int = 2048
+
+        val EXPRESSION_SETTING: ExternalSetting<String> =
+            ExternalSetting("expression", "npc_assembler_cobblemon.editor.run_molang.expression", ValueType.TEXT)
+        private val SETTINGS: List<ExternalSetting<*>> = listOf(EXPRESSION_SETTING)
 
         fun createDefault(): RunMolangProgram = RunMolangProgram(null, DEFAULT_EXPRESSION)
 

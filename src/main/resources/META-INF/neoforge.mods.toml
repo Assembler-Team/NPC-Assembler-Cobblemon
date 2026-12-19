@@ -31,13 +31,13 @@ side = "BOTH"
 [[dependencies.${id}]]
 modId = "npc_assembler"
 type = "required"
-versionRange = "[,)"
+versionRange = "*"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${id}]]
 modId = "cobblemon"
 type = "required"
-versionRange = "[,)"
+versionRange = "*"
 ordering = "NONE"
 side = "BOTH"

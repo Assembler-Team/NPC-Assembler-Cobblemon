@@ -13,7 +13,7 @@ import com.cobblemon.mod.common.battles.pokemon.BattlePokemon
 import com.cobblemon.mod.common.pokemon.Pokemon
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.LivingEntity
-import net.to0pa.npc_assembler.api.BlockContext
+import net.to0pa.npc_assembler.api.runtime.BlockContext
 
 object BattleHelper {
     fun splitTeam(raw: String): List<String> {
@@ -24,9 +24,9 @@ object BattleHelper {
             .filter { it.isNotEmpty() }
     }
 
-    fun parseTeam(raw: String): List<Pokemon> {
+    fun parseTeam(chunks: List<String>): List<Pokemon> {
         val pokemon = mutableListOf<Pokemon>()
-        for (chunk in splitTeam(raw)) {
+        for (chunk in chunks) {
             try {
                 pokemon.add(PokemonProperties.parse(toPropertiesString(chunk)).create())
             } catch (e: RuntimeException) {
@@ -49,7 +49,7 @@ object BattleHelper {
     fun entriesToTeam(entries: List<PokemonProperties>): String =
         entries.joinToString(" | ") { it.asString() }
 
-    private fun toPropertiesString(chunk: String): String =
+    fun toPropertiesString(chunk: String): String =
         chunk.replace(';', ' ')
             .replace('\t', ' ')
             .replace('\n', ' ')
@@ -58,7 +58,7 @@ object BattleHelper {
 
     val BATTLE_FORMATS: List<String> = listOf("singles", "doubles", "triples", "multi")
 
-    fun battleFormat(id: String): BattleFormat = when (id) {
+    fun battleFormat(id: String): BattleFormat = when (id.trim().lowercase()) {
         "doubles" -> BattleFormat.GEN_9_DOUBLES
         "triples" -> BattleFormat.GEN_9_TRIPLES
         "multi" -> BattleFormat.GEN_9_MULTI
@@ -70,14 +70,18 @@ object BattleHelper {
     fun playerBattlePokemon(context: BlockContext): Int =
         Cobblemon.storage.getParty(context.player()).toBattleTeam().size
 
-    fun startBattle(context: BlockContext, teamText: String, formatId: String): PokemonBattle? {
+    /**
+     * Starts the battle between the player of [context] and the NPC (or whoever the program runs from) with [team]
+     * (properties texts), or returns null when it cannot start.
+     */
+    fun startBattle(context: BlockContext, team: List<String>, formatId: String): PokemonBattle? {
         val player = context.player()
-        val team = parseTeam(context.fill(teamText))
-        if (team.isEmpty()) {
-            NPCAssemblerCobblemonCommon.LOGGER.warn("Start battle block has no valid pokemon in its team text")
+        val npcTeam = parseTeam(team.map { context.fill(it) })
+        if (npcTeam.isEmpty()) {
+            NPCAssemblerCobblemonCommon.LOGGER.warn("Start battle block has no valid pokemon in its team")
             return null
         }
-        val trainerPokemon = team.map { BattlePokemon.safeCopyOf(it) }
+        val trainerPokemon = npcTeam.map { BattlePokemon.safeCopyOf(it) }
         val party = Cobblemon.storage.getParty(player)
         val playerPokemon = party.toBattleTeam()
         if (playerPokemon.isEmpty()) {

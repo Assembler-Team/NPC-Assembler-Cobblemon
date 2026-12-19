@@ -57,8 +57,25 @@ gradle.lifecycle.beforeProject {
         strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
         strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
         strictMaven("https://repo.nyon.dev/releases", "KotlinLangForge", "dev.nyon")
+        strictMaven("https://thedarkcolour.github.io/KotlinForForge/", "KotlinForForge", "thedarkcolour")
         strictMaven("https://maven.kikugie.dev/snapshots", "KikuGie Snapshots", "dev.kikugie.fletching-table")
-        strictMaven("https://maven.macuguita.com/snapshots", "macuguita Snapshots", "net.to0pa")
+        // net.to0pa (NPC Assembler) and com.macuguita (mod_assembler, its UI library): the dev's Maven, or mavenLocal after
+        // publishToMavenLocal in the NPC Assembler workspace (the new API is not on his Maven yet)
+        exclusiveContent {
+            forRepositories(
+                maven("https://maven.macuguita.com/releases") { name = "macuguita" },
+                maven("https://maven.macuguita.com/snapshots") { name = "macuguita snapshots" },
+                mavenLocal()
+            )
+            filter {
+                includeGroup("com.macuguita")
+            }
+        }
+        // NPC Assembler: only the local build. The dev's Maven still serves the OLD 0.0.3 (no api.block package).
+        exclusiveContent {
+            forRepository { mavenLocal() }
+            filter { includeGroup("net.to0pa") }
+        }
         maven("https://artefacts.cobblemon.com/releases/")
     }
 }
