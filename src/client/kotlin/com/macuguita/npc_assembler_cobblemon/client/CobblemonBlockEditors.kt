@@ -3,11 +3,11 @@
 package com.macuguita.npc_assembler_cobblemon.client
 
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties
-import com.macuguita.mod_assembler.client.api.ImGuiScaling
-import com.macuguita.mod_assembler.client.api.render.ImGuiCanvas
-import com.macuguita.mod_assembler.client.api.render.ImGuiText
-import com.macuguita.mod_assembler.client.api.widget.ImGuiIcon
-import com.macuguita.mod_assembler.client.api.widget.ImGuiWidgets
+import com.macuguita.assembler_core.client.api.ImGuiScaling
+import com.macuguita.assembler_core.client.api.render.ImGuiCanvas
+import com.macuguita.assembler_core.client.api.render.ImGuiText
+import com.macuguita.assembler_core.client.api.widget.ImGuiIcon
+import com.macuguita.assembler_core.client.api.widget.ImGuiWidgets
 import com.macuguita.npc_assembler_cobblemon.BattleHelper
 import com.macuguita.npc_assembler_cobblemon.CobblemonBlocks
 import com.macuguita.npc_assembler_cobblemon.CobblemonFunctions

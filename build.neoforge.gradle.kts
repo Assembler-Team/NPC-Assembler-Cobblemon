@@ -31,7 +31,7 @@ dependencies {
     // Cobblemon 1.8.x needs the "kotlinforge" language provider (5.10+) at runtime, besides KotlinLangForge
     runtimeOnly("thedarkcolour:kotlinforforge-neoforge:${sc.properties["deps.kotlin_for_forge_version"]}")
     implementation("net.to0pa:npc_assembler-neoforge:${sc.properties["deps.npc_assembler_version"]}") { isTransitive = false }
-    implementation("com.macuguita:mod_assembler-neoforge:${sc.properties["deps.mod_assembler"]}")
+    implementation("com.macuguita:assembler_core-neoforge:${sc.properties["deps.assembler_core"]}")
     implementation("com.cobblemon:neoforge:${sc.properties["deps.cobblemon_version"]}") { isTransitive = false }
 }
 

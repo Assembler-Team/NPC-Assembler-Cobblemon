@@ -9,7 +9,7 @@ import com.cobblemon.mod.common.api.types.ElementalTypes
 import com.cobblemon.mod.common.api.types.tera.TeraTypes
 import com.cobblemon.mod.common.api.types.tera.elemental.ElementalTypeTeraType
 import com.cobblemon.mod.common.util.cobblemonResource
-import com.macuguita.mod_assembler.client.api.render.ImGuiTextures
+import com.macuguita.assembler_core.client.api.render.ImGuiTextures
 import imgui.ImDrawList
 
 /**
