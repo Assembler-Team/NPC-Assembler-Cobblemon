@@ -1,7 +1,7 @@
 # See https://stonecutter.kikugie.dev/wiki/v2/reference/gradle-api/structured-properties
 mod.id = "npc_assembler_cobblemon"
 mod.name = "NPC Assembler: Cobblemon"
-mod.group = "com.macuguita.npc_assembler_cobblemon"
+mod.group = "com.macuguita"
 mod.version = "0.1.2"
 
 publish.status = "stable"
@@ -9,10 +9,10 @@ publish.dry_run = false
 publish.modrinth = true
 publish.modrinth_id = "AAAAAAAA"
 publish.curseforge = true
-publish.curseforge_id = "000000"
+publish.curseforge_id = "1847328"
 publish.github = true
 publish.maven = true
-publish.maven_url = "https://maven.example.com/releases"
+publish.maven_url = "https://maven.macuguita.com/releases"
 
 deps.fabric_loader = "0.20.1"
 deps.fabric_kotlin = "1.13.6+kotlin.2.2.20"
@@ -25,7 +25,7 @@ deps.icu4j_version = "71.1"
 # List of releases to be marked compatible on Modrinth/Curseforge
 mod.mc_releases = ["1.21.1"]
 deps.cobblemon_version = "1.8.4+1.21.1"
-deps.npc_assembler_version = "0.0.3+1.21.1"
+deps.npc_assembler_version = "1.0.0+1.21.1"
 deps.assembler_core = "0.1.5+1.21.1"
 
 [fabric."1.21.1"]
