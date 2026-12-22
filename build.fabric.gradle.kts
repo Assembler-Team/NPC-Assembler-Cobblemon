@@ -111,7 +111,7 @@ dependencies {
     modImplementation("net.fabricmc:fabric-language-kotlin:${sc.properties["deps.fabric_kotlin"]}")
 
     modImplementation("net.to0pa:npc_assembler-fabric:${sc.properties["deps.npc_assembler_version"]}")
-
+ishing
     modRuntimeOnly("org.graalvm.js:js:${sc.properties["deps.graal_vm_version"]}")
     modRuntimeOnly("org.graalvm.sdk:graal-sdk:${sc.properties["deps.graal_vm_version"]}")
     modRuntimeOnly("org.graalvm.regex:regex:${sc.properties["deps.graal_vm_version"]}")
@@ -199,16 +199,16 @@ publishMods {
         projectId = sc.properties["publish.modrinth_id"]
         accessToken = modrinthToken
         minecraftVersions.addAll(compatibleVersions)
-        requires("fabric-api", "fabric-language-kotlin")
+        requires("fabric-api", "fabric-language-kotlin", "cobblemon", "npc-assembler")
     }
 
     if (publishCf) curseforge {
         projectId = sc.properties["publish.curseforge_id"]
         accessToken = curseforgeToken
         minecraftVersions.addAll(compatibleVersions)
+        requires("fabric-api", "fabric-language-kotlin", "cobblemon", "npc-assembler")
         client = true
         server = true
-        requires("fabric-api", "fabric-language-kotlin")
     }
 
     if (publishRelease) github {
