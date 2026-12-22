@@ -111,7 +111,6 @@ dependencies {
     modImplementation("net.fabricmc:fabric-language-kotlin:${sc.properties["deps.fabric_kotlin"]}")
 
     modImplementation("net.to0pa:npc_assembler-fabric:${sc.properties["deps.npc_assembler_version"]}")
-    modImplementation("com.macuguita:assembler_core-fabric:${sc.properties["deps.assembler_core"]}")
 
     modRuntimeOnly("org.graalvm.js:js:${sc.properties["deps.graal_vm_version"]}")
     modRuntimeOnly("org.graalvm.sdk:graal-sdk:${sc.properties["deps.graal_vm_version"]}")

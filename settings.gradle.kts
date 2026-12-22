@@ -56,7 +56,6 @@ gradle.lifecycle.beforeProject {
         mavenCentral()
         strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
         strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
-        strictMaven("https://repo.nyon.dev/releases", "KotlinLangForge", "dev.nyon")
         strictMaven("https://thedarkcolour.github.io/KotlinForForge/", "KotlinForForge", "thedarkcolour")
         strictMaven("https://maven.kikugie.dev/snapshots", "KikuGie Snapshots", "dev.kikugie.fletching-table")
         exclusiveContent {

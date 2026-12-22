@@ -10,7 +10,7 @@ import com.cobblemon.mod.common.api.types.tera.TeraTypes
 import com.cobblemon.mod.common.api.types.tera.elemental.ElementalTypeTeraType
 import com.cobblemon.mod.common.util.cobblemonResource
 import com.macuguita.assembler_core.client.api.render.ImGuiTextures
-import imgui.ImDrawList
+import com.macuguita.imgui.ImDrawList
 
 /**
  * Type and damage category icons, cut from Cobblemon's own sheets (textures/gui/types.png, one 36px icon per type

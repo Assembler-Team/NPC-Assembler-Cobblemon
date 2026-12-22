@@ -25,13 +25,9 @@ val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releas
     ?.asList().orEmpty().map { it.toString() }
 
 dependencies {
-    implementation("dev.nyon:KotlinLangForge:${sc.properties["deps.kotlin_forge"]}") {
-        exclude("net.neoforged.fancymodloader", "loader")
-    }
-    // Cobblemon 1.8.x needs the "kotlinforge" language provider (5.10+) at runtime, besides KotlinLangForge
+    // The language loader of this mod and of Cobblemon
     runtimeOnly("thedarkcolour:kotlinforforge-neoforge:${sc.properties["deps.kotlin_for_forge_version"]}")
-    implementation("net.to0pa:npc_assembler-neoforge:${sc.properties["deps.npc_assembler_version"]}") { isTransitive = false }
-    implementation("com.macuguita:assembler_core-neoforge:${sc.properties["deps.assembler_core"]}")
+    implementation("net.to0pa:npc_assembler-neoforge:${sc.properties["deps.npc_assembler_version"]}")
     implementation("com.cobblemon:neoforge:${sc.properties["deps.cobblemon_version"]}") { isTransitive = false }
 }
 
@@ -163,7 +159,7 @@ publishMods {
         projectId = sc.properties["publish.modrinth_id"]
         accessToken = modrinthToken
         minecraftVersions.addAll(compatibleVersions)
-        requires("kotlin-lang-forge")
+        requires("kotlin-for-forge")
     }
 
     if (publishCf) curseforge {

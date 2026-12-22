@@ -8,6 +8,7 @@ import com.macuguita.assembler_core.client.api.render.ImGuiCanvas
 import com.macuguita.assembler_core.client.api.render.ImGuiText
 import com.macuguita.assembler_core.client.api.widget.ImGuiIcon
 import com.macuguita.assembler_core.client.api.widget.ImGuiWidgets
+import com.macuguita.imgui.ImGui
 import com.macuguita.npc_assembler_cobblemon.BattleHelper
 import com.macuguita.npc_assembler_cobblemon.CobblemonBlocks
 import com.macuguita.npc_assembler_cobblemon.CobblemonFunctions
@@ -22,7 +23,6 @@ import com.macuguita.npc_assembler_cobblemon.program.PokemonNameValue
 import com.macuguita.npc_assembler_cobblemon.program.PokemonValue
 import com.macuguita.npc_assembler_cobblemon.program.RunMolangProgram
 import com.macuguita.npc_assembler_cobblemon.program.StartBattleProgram
-import imgui.ImGui
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation

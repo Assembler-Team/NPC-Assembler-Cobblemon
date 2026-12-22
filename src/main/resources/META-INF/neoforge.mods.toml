@@ -1,8 +1,8 @@
 license = "MIT"
 
-# Kotlin mods are loaded by KotlinLangForge (https://modrinth.com/mod/kotlin-lang-forge)
-modLoader = "klf"
-loaderVersion = "[1,)"
+# Loaded by Kotlin for Forge (https://modrinth.com/mod/kotlin-for-forge), which Cobblemon requires too
+modLoader = "kotlinforforge"
+loaderVersion = "[5.10,)"
 
 [[mods]]
 modId = "${id}"
@@ -31,7 +31,7 @@ side = "BOTH"
 [[dependencies.${id}]]
 modId = "npc_assembler"
 type = "required"
-versionRange = "*"
+versionRange = "[1.1.0,)"
 ordering = "NONE"
 side = "BOTH"
 

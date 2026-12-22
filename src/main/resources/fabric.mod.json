@@ -33,7 +33,7 @@
     "fabricloader": ">=0.17",
     "minecraft": "${minecraft}",
     "fabric-language-kotlin": ">=1.13.6",
-    "npc_assembler": "*",
+    "npc_assembler": ">=1.1.0",
     "cobblemon": "*"
   }
 }
