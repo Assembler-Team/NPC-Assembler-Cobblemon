@@ -9,7 +9,6 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 
 @EventBusSubscriber(modid = NPCAssemblerCobblemonCommon.MOD_ID, value = [Dist.CLIENT], bus = EventBusSubscriber.Bus.MOD)
 object NPCAssemblerCobblemonNeoForgeClient {
-    @JvmStatic
     @SubscribeEvent
     fun onClientSetup(event: FMLClientSetupEvent) {
         CobblemonBlockEditors.register()
